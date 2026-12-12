@@ -1,9 +1,15 @@
 [package]
 name = "server"
-edition.workspace = true
 version.workspace = true
+edition.workspace = true
 
 [dependencies]
-
-[lints]
-workspace = true
+axum.workspace = true
+tokio.workspace = true
+dotenvy.workspace = true
+tower.workspace = true
+uuid.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+jsonwebtoken.workspace = true
+toasty.workspace = true
