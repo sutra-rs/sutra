@@ -7,7 +7,7 @@ pub trait Style: Debug + Copy + Clone + PartialEq {
     fn class(&self) -> &str;
 }
 
-pub trait Grammar {
+pub trait Grammar: 'static {
     type Style: Style;
     type Syntax: Syntax;
 

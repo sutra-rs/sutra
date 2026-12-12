@@ -14,15 +14,15 @@ pub extern crate cstree;
 
 pub struct Model<T: Grammar> {
     pub(crate) buf: StoredValue<Buffer>,
-    pub(crate) decorations: Decorations<T>,
+    pub(crate) decos: Decorations<T>,
     pub(crate) edit_handler: Arc<dyn Fn(Change) + Send + Sync>,
 }
 
-impl<T : Grammar> Model<T> {
+impl<T: Grammar> Model<T> {
     pub fn new(buffer: Buffer) -> Self {
         Self {
             buf: StoredValue::new(buffer),
-            decorations: Decorations::default(),
+            decos: Decorations::default(),
             edit_handler: Arc::new(|_| {}),
         }
     }
@@ -51,5 +51,9 @@ impl<T : Grammar> Model<T> {
         self.buf.with_value(|buf| {
             self.buf.set_value(Buffer::from_rope(rope, buf.line_type));
         });
+    }
+
+    pub fn set_decorations(&mut self, decos: Decorations<T>) {
+        self.decos = decos;
     }
 }

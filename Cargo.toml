@@ -41,6 +41,7 @@ sutra-core = { path = "app/core" }
 sutra-engine = { path = "app/engine" }
 sutra-files = { path = "app/files" }
 sutra-typst = { path = "app/typst" }
+sutra-syntax = { path = "app/syntax" }
 sutra-ui = { path = "app/ui" }
 sutra-zurich = { path = "app/zurich" }
 

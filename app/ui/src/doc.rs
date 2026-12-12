@@ -1,6 +1,7 @@
 use ropey::LineType;
 use sutra_core::{Document, WorkspaceStoreFields};
 use sutra_engine::Buffer;
+use sutra_syntax::BufferGrammar;
 use sutra_typst::Shared;
 use sutra_zurich::{Model, ui::ZurichProps};
 use zgui::{prelude::*, tokio::watch_signal};
@@ -34,7 +35,7 @@ pub fn Document(doc: Document) -> impl IntoView {
         return AnyView::new(view! { "can't open this file" });
     };
     let buffer = Buffer::from_rope(initial, LineType::Unicode);
-    let mut model = Model::new(buffer);
+    let mut model: Model<BufferGrammar> = Model::new(buffer);
     model.on_change(move |change| {
         files.update(|s| s.set_buffer(doc.file_id, change.rope.clone()));
     });

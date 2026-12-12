@@ -25,8 +25,8 @@ style! { ZurichSheet =>
 const BUF_STR: &str = "  ";
 
 #[component]
-pub fn Zurich(
-    model: Model,
+pub fn Zurich<T: Grammar>(
+    model: Model<T>,
     #[prop(into, optional)] width: Option<String>,
     #[prop(into, optional)] height: Option<String>,
 ) -> impl IntoView {
