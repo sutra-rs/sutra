@@ -1,5 +1,5 @@
 [workspace]
-default-members = ["app/sutra"]
+default-members = ["app/sutra", "server/server"]
 members = ["app/*", "server/*"]
 resolver = "3"
 
