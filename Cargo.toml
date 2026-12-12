@@ -1,6 +1,6 @@
 [workspace]
-default-members = ["crates/sutra"]
-members = ["crates/*"]
+default-members = ["app/sutra"]
+members = ["app/*", "server/*"]
 resolver = "3"
 
 [workspace.package]
@@ -8,7 +8,6 @@ edition = "2024"
 version = "0.1.0"
 
 [workspace.dependencies]
-arc-swap = "1.9"
 bytes = "1.12"
 clap = { version = "4.6.10", features = ["derive"] }
 comemo = "0.5"
@@ -23,6 +22,7 @@ imbl = "7"
 jiff = "1"
 lasso = "0.7"
 notify = "9"
+# reactive_graph = { version = "0.3.0-rc2", features = ["effects"] }
 reactive_stores = "0.4"
 ropey = { version = "2.0.0-beta.1", features = ["metric_lines_unicode"] }
 strum = { version = "0.28", features = ["derive"] }
@@ -32,18 +32,17 @@ tokio = { version = "1", features = ["full"] }
 typst = "0.15"
 typst-assets = "0.15"
 typst-layout = "0.15"
-typst-library = "0.15"
 typst-render = "0.15"
 walkdir = "2.5"
-zgui = { version = "0.1.0", features = ["tokio"] }
+zgui = { git = "https://github.com/gmntl/zgui", features = ["tokio"] }
 
 # Local
-sutra-core = { path = "crates/core" }
-sutra-engine = { path = "crates/engine" }
-sutra-files = { path = "crates/files" }
-sutra-typst = { path = "crates/typst" }
-sutra-ui = { path = "crates/ui" }
-sutra-zurich = { path = "crates/zurich" }
+sutra-core = { path = "app/core" }
+sutra-engine = { path = "app/engine" }
+sutra-files = { path = "app/files" }
+sutra-typst = { path = "app/typst" }
+sutra-ui = { path = "app/ui" }
+sutra-zurich = { path = "app/zurich" }
 
 [workspace.lints.clippy]
 cast_possible_truncation = "allow"

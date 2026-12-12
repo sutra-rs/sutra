@@ -1,37 +1,37 @@
+use std::sync::Arc;
+
 use sutra_engine::{Buffer, Transaction, ropey::Rope};
 use zgui::prelude::*;
 
-use crate::events::Change;
+use crate::{bus::Change, deco::Decorations, lexeme::Grammar};
 
+pub mod bus;
 pub mod deco;
 pub mod lexeme;
 pub mod ui;
 
 pub extern crate cstree;
 
-pub struct Model {
+pub struct Model<T: Grammar> {
     pub(crate) buf: StoredValue<Buffer>,
-    on_change: Box<dyn Fn(Change) + Send + Sync>,
-    text_rev: Trigger,
-    sel_rev: Trigger,
+    pub(crate) decorations: Decorations<T>,
+    pub(crate) edit_handler: Arc<dyn Fn(Change) + Send + Sync>,
 }
 
-impl Model {
+impl<T : Grammar> Model<T> {
     pub fn new(buffer: Buffer) -> Self {
         Self {
             buf: StoredValue::new(buffer),
-            on_change: Box::new(|_| {}),
-            text_rev: Trigger::new(),
-            sel_rev: Trigger::new(),
+            decorations: Decorations::default(),
+            edit_handler: Arc::new(|_| {}),
         }
     }
 
     pub fn on_change(&mut self, f: impl Fn(Change) + Send + Sync + 'static) {
-        self.on_change = Box::new(f);
+        self.edit_handler = Arc::new(f);
     }
 
     pub fn rope(&self) -> Rope {
-        self.text_rev.track();
         self.buf.with_value(|b| b.text().clone())
     }
 
@@ -40,14 +40,11 @@ impl Model {
     }
 
     pub fn with_text<R>(&self, f: impl FnOnce(&Buffer) -> R) -> R {
-        self.text_rev.track();
         self.buf.with_value(f)
     }
 
     pub fn apply(&self, tx: &Transaction) {
         self.buf.update_value(|b| b.apply(tx));
-        self.text_rev.notify();
-        self.sel_rev.notify();
     }
 
     pub fn set_text(&self, rope: Rope) {
