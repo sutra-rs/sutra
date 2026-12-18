@@ -3,7 +3,7 @@ use std::sync::Arc;
 use cstree::{
     Syntax,
     build::{GreenNodeBuilder, NodeCache},
-    interning::MultiThreadedTokenInterner,
+    interning::{MultiThreadedTokenInterner, new_threaded_interner},
     syntax::{ResolvedNode, SyntaxNode},
 };
 
@@ -38,6 +38,14 @@ pub enum SyntaxKind {
 
 pub struct BufferGrammar {
     cache: NodeCache<'static, Interner>,
+}
+
+impl Default for BufferGrammar {
+    fn default() -> Self {
+        let interner = Arc::new(new_threaded_interner());
+        let cache = NodeCache::from_interner(interner);
+        BufferGrammar { cache }
+    }
 }
 
 impl Grammar for BufferGrammar {

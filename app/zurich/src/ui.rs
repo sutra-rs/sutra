@@ -1,7 +1,14 @@
 use sutra_engine::Buffer;
-use zgui::{prelude::*, reactive::RenderEffect};
+use zgui::{
+    prelude::*,
+    reactive::{RenderEffect, Store},
+};
 
-use crate::{Model, bus::{handle_input, handle_keydown}, lexeme::Grammar};
+use crate::{
+    Model,
+    bus::{handle_input, handle_keydown},
+    lexeme::{Grammar, Line, to_lines},
+};
 
 style! { ZurichSheet =>
     ":scope {
@@ -45,6 +52,13 @@ pub fn Zurich<T: Grammar>(
             reset_field();
         }
     });
+    let lines = move || {
+        let rope = model.rope();
+        let mut grammar = model.grammar.write_value();
+        let parsed = grammar.parse(&rope);
+        to_lines::<T>(&parsed).into_iter().enumerate()
+    };
+
     on_cleanup_local(move || drop(init));
 
     view! {
@@ -58,11 +72,15 @@ pub fn Zurich<T: Grammar>(
                 class = "input",
                 node_ref = input_ref,
                 on:input = move |cx| {
-                    handle_input(model.buf, cx);
+                    model.buf.update(|buf| {
+                        handle_input(buf, cx);
+                    });
                     reset_field();
                 },
                 on:key_down = move |cx| {
-                    handle_keydown(model.buf, cx);
+                    model.buf.update(|buf| {
+                        handle_keydown(buf, cx);
+                    });
                 },
             )
             box(
@@ -71,8 +89,16 @@ pub fn Zurich<T: Grammar>(
                     input_ref.focus();
                 },
             ) {
-                for line in move || model.with_text(lines), key = |line: &(usize, String)| line.clone() {
-                    box(class = "line") { {line.1} }
+                for line in lines, key = |(i,_)| *i {
+                    box(class = "line") {
+                        {
+                            line.1
+                                .pieces
+                                .into_iter()
+                                .map(|piece| view! { text { {piece.text} } })
+                                .collect::<Vec<_>>()
+                        }
+                    }
                 }
             }
         }

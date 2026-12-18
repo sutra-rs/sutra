@@ -7,6 +7,7 @@ version.workspace = true
 cstree.workspace = true
 sutra-engine.workspace = true
 text-size.workspace = true
+reactive_stores.workspace = true
 zgui.workspace = true
 
 [lints]

@@ -3025,7 +3025,7 @@ dependencies = [
  "log",
  "simd_cesu8",
  "thiserror 2.0.21",
- "walkdir",
+ "walkdir 2.5.1",
  "windows-link 0.2.1",
 ]
 
@@ -3543,7 +3543,7 @@ dependencies = [
  "notify-types",
  "objc2-core-foundation",
  "objc2-core-services",
- "walkdir",
+ "walkdir 2.5.1",
  "windows-sys 0.61.2",
  "xxhash-rust",
 ]
@@ -5862,7 +5862,7 @@ dependencies = [
  "uluru",
  "url",
  "void",
- "walkdir",
+ "walkdir 2.5.1",
  "web_atoms",
 ]
 
@@ -5999,7 +5999,7 @@ dependencies = [
  "ropey",
  "thiserror 2.0.21",
  "tokio",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -6051,6 +6051,7 @@ name = "sutra-zurich"
 version = "0.1.0"
 dependencies = [
  "cstree",
+ "reactive_stores",
  "sutra-engine",
  "text-size",
  "zgui",
@@ -6150,7 +6151,7 @@ dependencies = [
  "serde_derive",
  "serde_json",
  "thiserror 2.0.21",
- "walkdir",
+ "walkdir 2.5.1",
  "yaml-rust",
 ]
 
@@ -7377,6 +7378,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "walkdir"
+version = "3.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d99cfc326f8bdfc7d9b8db9c2f02873a493eb56853f75a568893b4a9eaa843c2"
+dependencies = [
+ "cc",
+ "libc",
+ "same-file",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
 name = "wasi"
 version = "0.11.1+wasi-snapshot-preview1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8528,7 +8541,7 @@ dependencies = [
 [[package]]
 name = "zgui"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "web-time",
  "zgui-atlas",
@@ -8562,7 +8575,7 @@ dependencies = [
 [[package]]
 name = "zgui-a11y"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "accesskit",
  "zgui-bits",
@@ -8578,7 +8591,7 @@ dependencies = [
 [[package]]
 name = "zgui-anim"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "zgui-bits",
  "zgui-dom",
@@ -8591,12 +8604,12 @@ dependencies = [
 [[package]]
 name = "zgui-arena"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 
 [[package]]
 name = "zgui-atlas"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "etagere",
  "rustc-hash 2.1.4",
@@ -8608,7 +8621,7 @@ dependencies = [
 [[package]]
 name = "zgui-bits"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "bitflags 2.13.2",
  "zgui-geom",
@@ -8617,7 +8630,7 @@ dependencies = [
 [[package]]
 name = "zgui-canvas"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "kurbo",
  "peniko",
@@ -8630,12 +8643,12 @@ dependencies = [
 [[package]]
 name = "zgui-color"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 
 [[package]]
 name = "zgui-css"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "app_units",
  "cssparser",
@@ -8652,7 +8665,7 @@ dependencies = [
 [[package]]
 name = "zgui-custom"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "rustc-hash 2.1.4",
  "zgui-elements",
@@ -8667,7 +8680,7 @@ dependencies = [
 [[package]]
 name = "zgui-dom"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "app_units",
  "bitflags 2.13.2",
@@ -8693,7 +8706,7 @@ dependencies = [
 [[package]]
 name = "zgui-dylib"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "zgui-atlas",
  "zgui-bits",
@@ -8724,7 +8737,7 @@ dependencies = [
 [[package]]
 name = "zgui-edit"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "zgui-dom",
  "zgui-geom",
@@ -8735,7 +8748,7 @@ dependencies = [
 [[package]]
 name = "zgui-elements"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "kurbo",
  "zgui-canvas",
@@ -8749,7 +8762,7 @@ dependencies = [
 [[package]]
 name = "zgui-geom"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "bytemuck",
 ]
@@ -8757,7 +8770,7 @@ dependencies = [
 [[package]]
 name = "zgui-image"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "image",
  "thiserror 2.0.21",
@@ -8767,7 +8780,7 @@ dependencies = [
 [[package]]
 name = "zgui-input"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "rustc-hash 2.1.4",
  "smallvec",
@@ -8784,7 +8797,7 @@ dependencies = [
 [[package]]
 name = "zgui-interned"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "rustc-hash 2.1.4",
 ]
@@ -8792,7 +8805,7 @@ dependencies = [
 [[package]]
 name = "zgui-layout"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "cephal",
  "rayon",
@@ -8815,7 +8828,7 @@ dependencies = [
 [[package]]
 name = "zgui-paint"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "rustc-hash 2.1.4",
  "smallvec",
@@ -8843,7 +8856,7 @@ dependencies = [
 [[package]]
 name = "zgui-platform"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "accesskit",
  "raw-window-handle",
@@ -8856,7 +8869,7 @@ dependencies = [
 [[package]]
 name = "zgui-platform-wayland"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "accesskit",
  "accesskit_unix",
@@ -8881,7 +8894,7 @@ dependencies = [
 [[package]]
 name = "zgui-platform-web"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "accesskit",
  "js-sys",
@@ -8899,7 +8912,7 @@ dependencies = [
 [[package]]
 name = "zgui-platform-winit"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "accesskit",
  "accesskit_winit",
@@ -8923,7 +8936,7 @@ dependencies = [
 [[package]]
 name = "zgui-profile"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "tracing",
  "web-time",
@@ -8932,7 +8945,7 @@ dependencies = [
 [[package]]
 name = "zgui-reactive"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "any_spawner",
  "futures",
@@ -8948,7 +8961,7 @@ dependencies = [
 [[package]]
 name = "zgui-render"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "thiserror 2.0.21",
  "web-time",
@@ -8961,7 +8974,7 @@ dependencies = [
 [[package]]
 name = "zgui-render-vector-coverage"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "bytemuck",
  "kurbo",
@@ -8980,7 +8993,7 @@ dependencies = [
 [[package]]
 name = "zgui-render-vector-vello"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "kurbo",
  "peniko",
@@ -9000,7 +9013,7 @@ dependencies = [
 [[package]]
 name = "zgui-render-wgpu"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "ash",
  "bincode",
@@ -9025,7 +9038,7 @@ dependencies = [
 [[package]]
 name = "zgui-runtime"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "rustc-hash 2.1.4",
  "thiserror 2.0.21",
@@ -9062,7 +9075,7 @@ dependencies = [
 [[package]]
 name = "zgui-scene"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "bytemuck",
  "kurbo",
@@ -9081,7 +9094,7 @@ dependencies = [
 [[package]]
 name = "zgui-scroll"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "rustc-hash 2.1.4",
  "smallvec",
@@ -9095,7 +9108,7 @@ dependencies = [
 [[package]]
 name = "zgui-shader"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "zgui-geom",
  "zgui-paint",
@@ -9109,7 +9122,7 @@ dependencies = [
 [[package]]
 name = "zgui-shader-macro"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "bincode",
  "naga",
@@ -9122,7 +9135,7 @@ dependencies = [
 [[package]]
 name = "zgui-style"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "app_units",
  "bitflags 2.13.2",
@@ -9151,7 +9164,7 @@ dependencies = [
 [[package]]
 name = "zgui-svg"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "kurbo",
  "peniko",
@@ -9164,7 +9177,7 @@ dependencies = [
 [[package]]
 name = "zgui-text"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "accesskit",
  "kurbo",
@@ -9181,7 +9194,7 @@ dependencies = [
 [[package]]
 name = "zgui-text-parley"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "fontique",
  "kurbo",
@@ -9202,7 +9215,7 @@ dependencies = [
 [[package]]
 name = "zgui-text-style"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "rustc-hash 2.1.4",
  "smallvec",
@@ -9216,7 +9229,7 @@ dependencies = [
 [[package]]
 name = "zgui-tokio"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "thiserror 2.0.21",
  "tokio",
@@ -9227,7 +9240,7 @@ dependencies = [
 [[package]]
 name = "zgui-view"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "zgui-geom",
  "zgui-interned",
@@ -9238,7 +9251,7 @@ dependencies = [
 [[package]]
 name = "zgui-view-dom"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "rustc-hash 2.1.4",
  "tracing",
@@ -9251,7 +9264,7 @@ dependencies = [
 [[package]]
 name = "zgui-view-macro"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -9261,7 +9274,7 @@ dependencies = [
 [[package]]
 name = "zgui-vocab"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "accesskit",
  "zgui-geom",
@@ -9271,7 +9284,7 @@ dependencies = [
 [[package]]
 name = "zgui-wgpu"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "rustc-hash 2.1.4",
  "tracing",
@@ -9292,7 +9305,7 @@ dependencies = [
 [[package]]
 name = "zgui-wgsl"
 version = "0.1.0"
-source = "git+https://github.com/gmntl/zgui#baa27ed26ac94bdd67376b7adf40f2e296f268d9"
+source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "zgui-scene",
 ]

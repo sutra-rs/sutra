@@ -51,8 +51,8 @@ typst = "0.15"
 typst-assets = "0.15"
 typst-layout = "0.15"
 typst-render = "0.15"
-walkdir = "2.5"
-zgui = { git = "https://github.com/gmntl/zgui", features = ["tokio"] }
+walkdir = "3.1"
+zgui = { git = "https://github.com/sutra-rs/zgui", features = ["tokio"] }
 
 # Local
 sutra-core = { path = "app/core" }

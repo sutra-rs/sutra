@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use sutra_engine::{Buffer, Transaction, ropey::Rope};
-use zgui::prelude::*;
+use zgui::{prelude::*, reactive::Store};
 
 use crate::{bus::Change, deco::Decorations, lexeme::Grammar};
 
@@ -13,47 +13,43 @@ pub mod ui;
 pub extern crate cstree;
 
 pub struct Model<T: Grammar> {
-    pub(crate) buf: StoredValue<Buffer>,
-    pub(crate) decos: Decorations<T>,
-    pub(crate) edit_handler: Arc<dyn Fn(Change) + Send + Sync>,
+    pub(crate) buf: RwSignal<Buffer>,
+    pub(crate) decos: RwSignal<Decorations<T>, LocalStorage>,
+    pub(crate) edit_handler: StoredValue<Arc<dyn Fn(Change) + Send + Sync>>,
+    pub(crate) grammar: StoredValue<T, LocalStorage>,
 }
+
+impl<T: Grammar> Clone for Model<T> { fn clone(&self) -> Self { *self } }
+impl<T: Grammar> Copy for Model<T> {}
 
 impl<T: Grammar> Model<T> {
     pub fn new(buffer: Buffer) -> Self {
         Self {
-            buf: StoredValue::new(buffer),
-            decos: Decorations::default(),
-            edit_handler: Arc::new(|_| {}),
+            buf: RwSignal::new(buffer),
+            decos: RwSignal::new_local(Decorations::default()),
+            edit_handler: StoredValue::new(Arc::new(|_| {})),
+            grammar: StoredValue::new_local(T::default(), ),
         }
     }
 
     pub fn on_change(&mut self, f: impl Fn(Change) + Send + Sync + 'static) {
-        self.edit_handler = Arc::new(f);
+        self.edit_handler.set_value(Arc::new(f));
     }
 
     pub fn rope(&self) -> Rope {
-        self.buf.with_value(|b| b.text().clone())
-    }
-
-    pub fn with<R>(&self, f: impl FnOnce(&Buffer) -> R) -> R {
-        self.buf.with_value(f)
-    }
-
-    pub fn with_text<R>(&self, f: impl FnOnce(&Buffer) -> R) -> R {
-        self.buf.with_value(f)
+        self.buf.with(|b| b.text().clone())
     }
 
     pub fn apply(&self, tx: &Transaction) {
-        self.buf.update_value(|b| b.apply(tx));
+        self.buf.update(|buf| buf.apply(tx));
     }
 
     pub fn set_text(&self, rope: Rope) {
-        self.buf.with_value(|buf| {
-            self.buf.set_value(Buffer::from_rope(rope, buf.line_type));
-        });
+        let line_type = self.buf.read_untracked().line_type;
+        self.buf.set(Buffer::from_rope(rope, line_type));
     }
 
     pub fn set_decorations(&mut self, decos: Decorations<T>) {
-        self.decos = decos;
+        self.decos.set(decos);
     }
 }

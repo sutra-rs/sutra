@@ -7,9 +7,9 @@ pub trait Style: Debug + Copy + Clone + PartialEq {
     fn class(&self) -> &str;
 }
 
-pub trait Grammar: 'static {
-    type Style: Style;
-    type Syntax: Syntax;
+pub trait Grammar: Default + 'static {
+    type Style: Copy + Clone + Style;
+    type Syntax: Copy + Clone + Syntax;
 
     fn parse(&mut self, src: &Rope) -> ResolvedNode<Self::Syntax>;
 

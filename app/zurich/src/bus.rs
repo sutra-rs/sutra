@@ -9,7 +9,7 @@ pub struct Change {
     pub rope: Rope,
 }
 
-pub fn handle_input(buf: StoredValue<Buffer>, cx: &EventCx<'_, Input>) {
+pub fn handle_input(buf: &mut Buffer, cx: &EventCx<'_, Input>) {
     cx.prevent_default();
     let Some(edit) = (**cx).kind.edit() else {
         return;
@@ -23,4 +23,4 @@ pub fn handle_input(buf: StoredValue<Buffer>, cx: &EventCx<'_, Input>) {
     }
 }
 
-pub fn handle_keydown(buf: StoredValue<Buffer>, cx: &EventCx<'_, KeyDown>) {}
+pub fn handle_keydown(buf: &mut Buffer, cx: &EventCx<'_, KeyDown>) {}
