@@ -29,14 +29,14 @@ pub struct Lexeme<T: Grammar> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mark<T: Style> {
     Deco(T),
-    Caret,
+    Bar,
 }
 
 impl<T: Style> Mark<T> {
     pub fn class(&self) -> &str {
         match self {
             Mark::Deco(deco) => deco.class(),
-            Mark::Caret => "caret",
+            Mark::Bar => "bar",
         }
     }
 }

@@ -1,3 +1,5 @@
+use ropey::Rope;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Cursor {
     pub anchor: usize,
@@ -7,6 +9,14 @@ pub struct Cursor {
 impl Cursor {
     pub fn new(anchor: usize, head: usize) -> Self {
         Self { anchor, head }
+    }
+
+    pub fn block(&self, text: &Rope) -> usize {
+        if self.head > self.anchor {
+            text.floor_char_boundary(self.head - 1)
+        } else {
+            self.head
+        }
     }
 
     pub fn shrink_head(&mut self) {

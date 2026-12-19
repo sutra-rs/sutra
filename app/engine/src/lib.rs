@@ -156,7 +156,6 @@ impl Transaction {
         let len = doc.len();
         let mut ops = Vec::new();
         let mut pos = 0;
-
         for (from, to, replacement) in changes {
             if from > pos {
                 ops.push(Operation::Keep(from - pos));
@@ -178,12 +177,4 @@ impl Transaction {
             selection: None,
         }
     }
-}
-
-#[derive(Clone, Copy, Debug, Default, PartialEq, strum::Display)]
-pub enum EditMode {
-    #[default]
-    Normal,
-    Insert,
-    Select,
 }

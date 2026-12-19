@@ -29,7 +29,7 @@ toasty = { version = "0.12", features = [
     "sqlite",
 ] } # Or postgresql, mysql, mariadb, dynamodb, turso
 
-cstree = { version = "0.14", features = [
+cstree = { version = "0.15", features = [
     "derive",
     "lasso",
     "multi_threaded_interning",

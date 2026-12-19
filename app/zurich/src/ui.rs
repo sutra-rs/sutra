@@ -32,7 +32,7 @@ style! { ZurichSheet =>
         white-space: pre;
         min-height: 1.5em;
     }
-    :scope .caret {
+    :scope .bar {
         display: inline-block;
         width: 0;
         height: 1.2em;
@@ -111,14 +111,18 @@ where
                 },
             ) {
                 for line in lines, key = |line: &Line<T>| row_key(line) {
-                    {line_row(model, line)}
+                    {line_row(model, line, input_ref)}
                 }
             }
         }
     }
 }
 
-fn line_row<T: Grammar + Debug>(model: Model<T>, line: Line<T>) -> impl IntoView {
+fn line_row<T: Grammar + Debug>(
+    model: Model<T>,
+    line: Line<T>,
+    input_ref: NodeRef,
+) -> impl IntoView {
     let line_ref = NodeRef::new();
     let start = line.start as usize;
     view! {
@@ -126,6 +130,7 @@ fn line_row<T: Grammar + Debug>(model: Model<T>, line: Line<T>) -> impl IntoView
             class = "line",
             node_ref = line_ref,
             on:pointer_down = move |cx| {
+                input_ref.focus();
                 let s = line_ref.scale();
                 let p = Point::new(DevicePx(cx.position.x.0 * s), DevicePx(cx.position.y.0 * s));
                 let offset = line_ref.text_position_at(p).map_or(0, |t| t.offset);
@@ -153,15 +158,21 @@ fn line_row<T: Grammar + Debug>(model: Model<T>, line: Line<T>) -> impl IntoView
 }
 
 fn row_key<T: Grammar>(line: &Line<T>) -> (u32, Vec<(String, String)>) {
-    (line.start, line.pieces.iter().map(|p| (p.text.clone(), p.class())).collect())
+    (
+        line.start,
+        line.pieces
+            .iter()
+            .map(|p| (p.text.clone(), p.class()))
+            .collect(),
+    )
 }
 
 pub fn visible_decorations<T: Grammar>(buffer: &Buffer) -> Decorations<T> {
     let sel = buffer.selection();
     let mut all = Decorations::default();
     for cursor in sel.cursors() {
-        let head = (cursor.anchor as u32).into();
-        all.add(TextRange::new(head, head), Mark::Caret);
+        let pos = (cursor.anchor as u32).into();
+        all.add(TextRange::new(pos, pos), Mark::Bar);
     }
     all
 }

@@ -294,7 +294,7 @@ dependencies = [
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
- "parking_lot",
+ "parking_lot 0.12.5",
  "percent-encoding",
  "windows-sys 0.61.2",
  "x11rb",
@@ -1132,8 +1132,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3c963350b2b08aa4b725d7802593245380ab53dacfedcaa971385fc33306c0d4"
 dependencies = [
  "comemo-macros",
- "parking_lot",
- "rustc-hash 2.1.4",
+ "parking_lot 0.12.5",
+ "rustc-hash 2.1.5",
  "siphasher",
  "slab",
 ]
@@ -1268,6 +1268,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "critical-section"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "790eea4361631c5e7d22598ecd5723ff611904e3344ce8720784c93e3d83d40b"
+
+[[package]]
 name = "crossbeam-channel"
 version = "0.5.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1378,29 +1384,29 @@ dependencies = [
 
 [[package]]
 name = "cstree"
-version = "0.14.0"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "06cb7daab41fe0fd49e9482eb456fb6e49c2fb64843cd824721befeda0059264"
+checksum = "6f83eb49cb3028f33b9afaf8786c15a6b6c47ec69e643bd4b8cd20b6ae839984"
 dependencies = [
+ "critical-section",
  "cstree_derive",
  "hashbrown 0.17.2",
  "indexmap",
  "lasso",
- "parking_lot",
- "rustc-hash 2.1.4",
- "text-size",
+ "parking_lot 0.13.0",
+ "rustc-hash 2.1.5",
  "triomphe",
 ]
 
 [[package]]
 name = "cstree_derive"
-version = "0.14.0"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ef4cfdc000ad5eaafb304c599ab87894258acb2a508d2a805213322b18e3be3"
+checksum = "c10e27ffe761f0fd98dfe94b9aaf547d7ac9145957a5dd2bc2ecf7602019b91b"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -1492,9 +1498,9 @@ dependencies = [
  "cfg-if",
  "crossbeam-utils",
  "hashbrown 0.14.5",
- "lock_api",
+ "lock_api 0.4.14",
  "once_cell",
- "parking_lot_core",
+ "parking_lot_core 0.9.12",
 ]
 
 [[package]]
@@ -2061,8 +2067,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1d930c203dd0b6ff06e0201a4a2fe9149b43c684fd4420555b26d21b1a02956f"
 dependencies = [
  "futures-core",
- "lock_api",
- "parking_lot",
+ "lock_api 0.4.14",
+ "parking_lot 0.12.5",
 ]
 
 [[package]]
@@ -2420,7 +2426,7 @@ dependencies = [
  "kurbo",
  "moxcms",
  "phf",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "siphasher",
  "skrifa 0.42.1",
  "smallvec",
@@ -2477,7 +2483,7 @@ dependencies = [
  "hayro-jbig2",
  "hayro-jpeg2000",
  "memchr",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "smallvec",
  "zune-jpeg",
 ]
@@ -3318,6 +3324,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lock_api"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "65d91b22da179613dcf4d6ec8349563f52a363f6849e03b00dd0a185ec4a59af"
+dependencies = [
+ "scopeguard",
+]
+
+[[package]]
 name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4073,8 +4088,18 @@ version = "0.12.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93857453250e3077bd71ff98b6a65ea6621a19bb0f559a85248955ac12c45a1a"
 dependencies = [
- "lock_api",
- "parking_lot_core",
+ "lock_api 0.4.14",
+ "parking_lot_core 0.9.12",
+]
+
+[[package]]
+name = "parking_lot"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a9cf937ca4e1d0b7578784559063422fc39ae7c5a00f02471f2614d5486fd226"
+dependencies = [
+ "lock_api 0.5.0",
+ "parking_lot_core 0.10.0",
 ]
 
 [[package]]
@@ -4086,6 +4111,18 @@ dependencies = [
  "cfg-if",
  "libc",
  "redox_syscall 0.5.18",
+ "smallvec",
+ "windows-link 0.2.1",
+]
+
+[[package]]
+name = "parking_lot_core"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9cfff060068cc18aa7815010fcaf80c68c7fb9e85fc7f5c0f9bf142c21d19826"
+dependencies = [
+ "libc",
+ "redox_syscall 0.9.5",
  "smallvec",
  "windows-link 0.2.1",
 ]
@@ -4646,7 +4683,7 @@ dependencies = [
  "or_poisoned",
  "paste",
  "pin-project-lite",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "rustc_version",
  "send_wrapper",
  "slotmap",
@@ -4667,7 +4704,7 @@ dependencies = [
  "paste",
  "reactive_graph",
  "reactive_stores_macro",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "send_wrapper",
 ]
 
@@ -4913,9 +4950,9 @@ checksum = "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2"
 
 [[package]]
 name = "rustc-hash"
-version = "2.1.4"
+version = "2.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ca420ddf5554e546a707e0ecb8bd311d505ee00b40982a7064b8bdc48aa59336"
+checksum = "2af34bff64b5830c0d8e220b4e63492bc310b6abc7a97cd7dd4e28899b98ffbf"
 
 [[package]]
 name = "rustc_version"
@@ -5073,7 +5110,7 @@ dependencies = [
  "phf",
  "phf_codegen",
  "precomputed-hash",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "servo_arc",
  "smallvec",
  "to_shmem",
@@ -5475,7 +5512,7 @@ version = "0.9.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3763264f6b73151db08c50ff20d7d8a0b8796e021cdea7ceedad07b80155fa0e"
 dependencies = [
- "lock_api",
+ "lock_api 0.4.14",
 ]
 
 [[package]]
@@ -5732,7 +5769,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a18596f8c785a729f2819c0f6a7eae6ebeebdfffbfe4214ae6b087f690e31901"
 dependencies = [
  "new_debug_unreachable",
- "parking_lot",
+ "parking_lot 0.12.5",
  "phf_shared",
  "precomputed-hash",
  "serde",
@@ -5836,11 +5873,11 @@ dependencies = [
  "num-integer",
  "num-traits",
  "num_cpus",
- "parking_lot",
+ "parking_lot 0.12.5",
  "precomputed-hash",
  "rayon",
  "rayon-core",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "selectors",
  "serde",
  "servo_arc",
@@ -6469,7 +6506,7 @@ dependencies = [
  "bytes",
  "libc",
  "mio",
- "parking_lot",
+ "parking_lot 0.12.5",
  "pin-project-lite",
  "signal-hook-registry",
  "socket2",
@@ -6698,7 +6735,7 @@ dependencies = [
  "arrayvec",
  "comemo",
  "ecow",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "typst-eval",
  "typst-html",
  "typst-layout",
@@ -6728,7 +6765,7 @@ dependencies = [
  "comemo",
  "ecow",
  "indexmap",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "stacker",
  "toml 0.8.23",
  "typst-library",
@@ -6750,7 +6787,7 @@ dependencies = [
  "comemo",
  "ecow",
  "palette",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "time",
  "typst-assets",
  "typst-library",
@@ -6782,7 +6819,7 @@ dependencies = [
  "kurbo",
  "libm",
  "memchr",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "rustybuzz",
  "smallvec",
  "ttf-parser",
@@ -6837,7 +6874,7 @@ dependencies = [
  "regex-syntax",
  "roxmltree",
  "rust_decimal",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "rustybuzz",
  "serde",
  "serde_json",
@@ -6934,7 +6971,7 @@ dependencies = [
  "image",
  "indexmap",
  "itoa",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "ryu",
  "ttf-parser",
  "typst-assets",
@@ -6953,7 +6990,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "92a20d79df5d10c7fb0b4f7c18e4b2671edfc21e5ed9ad9894e18cccefd1c70f"
 dependencies = [
  "ecow",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "serde",
  "toml 0.8.23",
  "typst-timing",
@@ -6971,7 +7008,7 @@ version = "0.15.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ab6ee5110f671a23164c61caa85dbc476043d503103dedd36f16d93f970f3f59"
 dependencies = [
- "parking_lot",
+ "parking_lot 0.12.5",
  "serde",
  "serde_json",
 ]
@@ -6986,7 +7023,7 @@ dependencies = [
  "once_cell",
  "portable-atomic",
  "rayon",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "semver",
  "siphasher",
  "smallvec",
@@ -7694,7 +7731,7 @@ dependencies = [
  "js-sys",
  "log",
  "naga",
- "parking_lot",
+ "parking_lot 0.12.5",
  "portable-atomic",
  "profiling",
  "raw-window-handle",
@@ -7727,7 +7764,7 @@ dependencies = [
  "naga",
  "naga-types",
  "once_cell",
- "parking_lot",
+ "parking_lot 0.12.5",
  "portable-atomic",
  "profiling",
  "raw-window-handle",
@@ -7814,7 +7851,7 @@ dependencies = [
  "objc2-quartz-core 0.3.2",
  "once_cell",
  "ordered-float",
- "parking_lot",
+ "parking_lot 0.12.5",
  "portable-atomic",
  "portable-atomic-util",
  "profiling",
@@ -8612,7 +8649,7 @@ version = "0.1.0"
 source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "etagere",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "thiserror 2.0.21",
  "zgui-bits",
  "zgui-geom",
@@ -8634,7 +8671,7 @@ source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344
 dependencies = [
  "kurbo",
  "peniko",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "smallvec",
  "zgui-color",
  "zgui-svg",
@@ -8667,7 +8704,7 @@ name = "zgui-custom"
 version = "0.1.0"
 source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "zgui-elements",
  "zgui-interned",
  "zgui-layout",
@@ -8685,7 +8722,7 @@ dependencies = [
  "app_units",
  "bitflags 2.13.2",
  "euclid",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "selectors",
  "servo_arc",
  "smallvec",
@@ -8782,7 +8819,7 @@ name = "zgui-input"
 version = "0.1.0"
 source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "smallvec",
  "zgui-css",
  "zgui-dom",
@@ -8799,7 +8836,7 @@ name = "zgui-interned"
 version = "0.1.0"
 source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
 ]
 
 [[package]]
@@ -8809,7 +8846,7 @@ source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344
 dependencies = [
  "cephal",
  "rayon",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "smallvec",
  "tracing",
  "web-time",
@@ -8830,7 +8867,7 @@ name = "zgui-paint"
 version = "0.1.0"
 source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "smallvec",
  "thiserror 2.0.21",
  "tracing",
@@ -8979,7 +9016,7 @@ dependencies = [
  "bytemuck",
  "kurbo",
  "peniko",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "tracing",
  "wgpu",
  "zgui-color",
@@ -8997,7 +9034,7 @@ source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344
 dependencies = [
  "kurbo",
  "peniko",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "tracing",
  "vello",
  "wgpu",
@@ -9020,7 +9057,7 @@ dependencies = [
  "bytemuck",
  "futures",
  "naga",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "tracing",
  "web-time",
  "wgpu",
@@ -9040,7 +9077,7 @@ name = "zgui-runtime"
 version = "0.1.0"
 source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "thiserror 2.0.21",
  "tracing",
  "web-time",
@@ -9080,7 +9117,7 @@ dependencies = [
  "bytemuck",
  "kurbo",
  "peniko",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "smallvec",
  "web-time",
  "zgui-arena",
@@ -9096,7 +9133,7 @@ name = "zgui-scroll"
 version = "0.1.0"
 source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "smallvec",
  "zgui-bits",
  "zgui-dom",
@@ -9142,7 +9179,7 @@ dependencies = [
  "cssparser",
  "euclid",
  "rayon",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "selectors",
  "servo_arc",
  "smallvec",
@@ -9181,7 +9218,7 @@ source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344
 dependencies = [
  "accesskit",
  "kurbo",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "smallvec",
  "zgui-atlas",
  "zgui-geom",
@@ -9199,7 +9236,7 @@ dependencies = [
  "fontique",
  "kurbo",
  "parley",
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "skrifa 0.44.0",
  "smallvec",
  "swash",
@@ -9217,7 +9254,7 @@ name = "zgui-text-style"
 version = "0.1.0"
 source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "smallvec",
  "zgui-color",
  "zgui-css",
@@ -9253,7 +9290,7 @@ name = "zgui-view-dom"
 version = "0.1.0"
 source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "tracing",
  "zgui-dom",
  "zgui-interned",
@@ -9286,7 +9323,7 @@ name = "zgui-wgpu"
 version = "0.1.0"
 source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
- "rustc-hash 2.1.4",
+ "rustc-hash 2.1.5",
  "tracing",
  "zgui-dom",
  "zgui-elements",
