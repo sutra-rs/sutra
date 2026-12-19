@@ -1,4 +1,4 @@
-use crate::api::auth::{get_user_cred, get_user_login_cred, get_user_signup_cred};
+use crate::api::auth::get_user_signup_cred;
 use axum::{
     Router,
     extract::Path,
@@ -23,7 +23,7 @@ async fn main() {
     let mut db = db::start_db().await.expect("couldnt connect to the db");
     let state = AppState { db };
 
-    let mut app = Router::new()
+    let app = Router::new()
         .route("/login", post(get_user_signup_cred))
         .route("/signup", post(get_user_signup_cred))
         .with_state(state);

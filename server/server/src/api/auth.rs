@@ -20,6 +20,7 @@ pub struct Claim {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct LoginRequest {
     pub name: String,
+    pub email: String,
     pub pass: String,
 }
 
@@ -37,18 +38,22 @@ pub struct LoginResponse {
 
 #[axum::debug_handler]
 pub async fn get_user_signup_cred(
-    State(state): State<AppState>,
+    State(mut state): State<AppState>,
     Json(body): Json<LoginRequest>,
 ) -> Json<LoginResponse> {
     let jwt_secret = env::var("JWT_SECRET").unwrap();
-    let claim = Claim { sub: body.name };
+    let claim = Claim {
+        sub: body.name.clone(),
+    };
     let token = encode(
         &Header::default(),
         &claim,
         &EncodingKey::from_secret(jwt_secret.as_ref()).unwrap(),
     );
     // TODO: to be implemented \/
-    // User::create_normie_user(db, name, email);
+    User::create_normie_user(&mut state.db, body.name, body.email)
+        .await
+        .unwrap();
     Json(LoginResponse {
         secret: token.unwrap(),
     })

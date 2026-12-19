@@ -29,7 +29,7 @@ impl User {
         name: String,
         email: String,
     ) -> Result<User, Error> {
-        let mut new_user = toasty::create!(User {
+        let new_user = toasty::create!(User {
             name,
             user_type: UserType::Normie,
             email
@@ -44,10 +44,6 @@ impl User {
     }
 }
 
-//
-// sep fn for sign up, w default meta data
-// let's do a builder for User
-
 pub async fn start_db() -> toasty::Result<Db, Error> {
     //idk if toasty::Error was the play here
     let mut db = toasty::Db::builder()
@@ -55,6 +51,7 @@ pub async fn start_db() -> toasty::Result<Db, Error> {
         .connect("sqlite://database.db") // URL scheme selects the driver
         .await?;
     // 2. Sync your Rust structs with the database tables (useful for setup/dev)
-    db.push_schema().await?;
+    // db.reset_db().await?;
+    // db.push_schema().await?;
     Ok(db)
 }
