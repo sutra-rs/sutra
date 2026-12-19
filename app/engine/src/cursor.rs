@@ -5,6 +5,10 @@ pub struct Cursor {
 }
 
 impl Cursor {
+    pub fn new(anchor: usize, head: usize) -> Self {
+        Self { anchor, head }
+    }
+
     pub fn shrink_head(&mut self) {
         self.head = self.anchor;
     }
@@ -14,7 +18,7 @@ impl Cursor {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Selection {
     cursors: Vec<Cursor>,
     primary_index: usize,

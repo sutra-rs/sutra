@@ -11,9 +11,8 @@ pub extern crate ropey;
 #[derive(Clone, Debug)]
 pub struct Buffer {
     text: Rope,
-    pub selection: Selection,
-    pub mode: EditMode,
-    pub line_type: LineType,
+    selection: Selection,
+    line_type: LineType,
 }
 
 impl Buffer {
@@ -21,37 +20,19 @@ impl Buffer {
         Buffer {
             text: Rope::from_str(text),
             selection: Selection::default(),
-            mode: EditMode::default(),
             line_type,
         }
     }
 
-    pub fn set_mode(&mut self, mode: EditMode) {
-        if self.mode == mode {
-            return;
-        }
-        match &mode {
-            EditMode::Insert => {
-                self.selection_mut().shrink_heads();
-            }
-            EditMode::Normal => {
-                self.selection_mut().normalize();
-            }
-            _ => {}
-        }
-        self.mode = mode;
-    }
-
-    pub fn lines(&self) -> Lines<'_> {
-        self.text.lines(self.line_type)
-    }
-
-    /// Removes the trailing line break of `line`, as `self.line_type` defines it.
     pub fn trim_line<'a>(&self, line: RopeSlice<'a>) -> RopeSlice<'a> {
         match line.trailing_line_break_idx(self.line_type) {
             Some(idx) => line.slice(..idx),
             None => line,
         }
+    }
+
+    pub fn lines(&self) -> Lines<'_> {
+        self.text.lines(self.line_type)
     }
 
     pub fn num_lines(&self) -> usize {
@@ -100,7 +81,6 @@ impl Buffer {
         Buffer {
             text,
             line_type,
-            mode: EditMode::default(),
             selection: Selection::default(),
         }
     }
@@ -131,7 +111,7 @@ impl Display for Buffer {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Operation {
     Insert(String),
     Keep(usize),
@@ -140,6 +120,7 @@ pub enum Operation {
 
 pub type Change = (usize, usize, Option<String>);
 
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Changes {
     ops: Vec<Operation>,
 }
@@ -164,6 +145,7 @@ impl Changes {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Transaction {
     changes: Changes,
     selection: Option<Selection>,

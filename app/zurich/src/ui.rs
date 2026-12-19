@@ -1,13 +1,18 @@
+use std::fmt::Debug;
+
 use sutra_engine::Buffer;
+use text_size::TextRange;
 use zgui::{
+    geom::{DevicePx, Point},
     prelude::*,
-    reactive::{RenderEffect, Store},
+    reactive::RenderEffect,
 };
 
 use crate::{
     Model,
-    bus::{handle_input, handle_keydown},
-    lexeme::{Grammar, Line, to_lines},
+    bus::{handle_input, handle_keydown, handle_mousedown},
+    deco::{Decorations, decorate},
+    lexeme::{Grammar, Line, Mark, to_lines},
 };
 
 style! { ZurichSheet =>
@@ -26,17 +31,29 @@ style! { ZurichSheet =>
     ":scope .line {
         white-space: pre;
         min-height: 1.5em;
-    }"
+    }
+    :scope .caret {
+        display: inline-block;
+        width: 0;
+        height: 1.2em;
+        border-left: 1px solid red;
+        margin-right: -1px;
+    }
+    "
 }
 
 const BUF_STR: &str = "  ";
 
 #[component]
-pub fn Zurich<T: Grammar>(
+pub fn Zurich<T>(
     model: Model<T>,
+    #[prop(into)] decos: Signal<Decorations<T>, LocalStorage>,
     #[prop(into, optional)] width: Option<String>,
     #[prop(into, optional)] height: Option<String>,
-) -> impl IntoView {
+) -> impl IntoView
+where
+    T: Grammar + Debug,
+{
     install_stylesheet(ZurichSheet::CLASS, ZurichSheet::CSS);
     let flex = (width.is_some() || height.is_some()).then(|| "0 0 auto".to_owned());
     let lines_ref = NodeRef::new();
@@ -53,10 +70,14 @@ pub fn Zurich<T: Grammar>(
         }
     });
     let lines = move || {
-        let rope = model.rope();
+        let buf = model.buf.read();
         let mut grammar = model.grammar.write_value();
-        let parsed = grammar.parse(&rope);
-        to_lines::<T>(&parsed).into_iter().enumerate()
+        let parsed = grammar.parse(buf.text());
+        let lines = to_lines::<T>(&parsed);
+        let mut decorations = visible_decorations(&buf);
+        let extras = decos.read();
+        decorations.extend_clone(&extras);
+        decorate(&lines, &decorations)
     };
 
     on_cleanup_local(move || drop(init));
@@ -89,26 +110,58 @@ pub fn Zurich<T: Grammar>(
                     input_ref.focus();
                 },
             ) {
-                for line in lines, key = |(i,_)| *i {
-                    box(class = "line") {
-                        {
-                            line.1
-                                .pieces
-                                .into_iter()
-                                .map(|piece| view! { text { {piece.text} } })
-                                .collect::<Vec<_>>()
-                        }
-                    }
+                for line in lines, key = |line: &Line<T>| row_key(line) {
+                    {line_row(model, line)}
                 }
             }
         }
     }
 }
 
-fn lines(buffer: &Buffer) -> Vec<(usize, String)> {
-    buffer
-        .lines()
-        .map(|line| buffer.trim_line(line).to_string())
-        .enumerate()
-        .collect()
+fn line_row<T: Grammar + Debug>(model: Model<T>, line: Line<T>) -> impl IntoView {
+    let line_ref = NodeRef::new();
+    let start = line.start as usize;
+    view! {
+        box(
+            class = "line",
+            node_ref = line_ref,
+            on:pointer_down = move |cx| {
+                let s = line_ref.scale();
+                let p = Point::new(DevicePx(cx.position.x.0 * s), DevicePx(cx.position.y.0 * s));
+                let offset = line_ref.text_position_at(p).map_or(0, |t| t.offset);
+                let pos = start + offset;
+                model.buf.update(|buf| {
+                    handle_mousedown::<T>(buf, pos);
+                });
+            }
+        ) {
+            {
+                line
+                    .pieces
+                    .into_iter()
+                    .map(|piece| view! {
+                        text(
+                            class = piece.class(),
+                        ) {
+                            {piece.text}
+                        }
+                    })
+                    .collect::<Vec<_>>()
+            }
+        }
+    }
+}
+
+fn row_key<T: Grammar>(line: &Line<T>) -> (u32, Vec<(String, String)>) {
+    (line.start, line.pieces.iter().map(|p| (p.text.clone(), p.class())).collect())
+}
+
+pub fn visible_decorations<T: Grammar>(buffer: &Buffer) -> Decorations<T> {
+    let sel = buffer.selection();
+    let mut all = Decorations::default();
+    for cursor in sel.cursors() {
+        let head = (cursor.anchor as u32).into();
+        all.add(TextRange::new(head, head), Mark::Caret);
+    }
+    all
 }

@@ -1,10 +1,14 @@
 use std::fmt::Debug;
 
-use cstree::{Syntax, syntax::ResolvedNode};
+use cstree::syntax::ResolvedNode;
 use sutra_engine::ropey::Rope;
 
-pub trait Style: Debug + Copy + Clone + PartialEq {
+pub trait Style: Debug + Copy + Clone + PartialEq + Debug {
     fn class(&self) -> &str;
+}
+
+pub trait Syntax: cstree::Syntax + Debug {
+    fn newline() -> Self;
 }
 
 pub trait Grammar: Default + 'static {
@@ -12,19 +16,46 @@ pub trait Grammar: Default + 'static {
     type Syntax: Copy + Clone + Syntax;
 
     fn parse(&mut self, src: &Rope) -> ResolvedNode<Self::Syntax>;
-
-    fn newline() -> Self::Syntax;
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Lexeme<T: Grammar> {
     pub kind: T::Syntax,
     pub text: String,
     pub start: u32,
-    pub decos: Vec<T::Style>,
+    pub marks: Vec<Mark<T::Style>>,
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Mark<T: Style> {
+    Deco(T),
+    Caret,
+}
+
+impl<T: Style> Mark<T> {
+    pub fn class(&self) -> &str {
+        match self {
+            Mark::Deco(deco) => deco.class(),
+            Mark::Caret => "caret",
+        }
+    }
+}
+
+impl<T: Grammar> Lexeme<T> {
+    pub fn class(&self) -> String {
+        let mut iter = self.marks.iter().map(Mark::class);
+        match iter.next() {
+            None => String::new(),
+            Some(first) => iter.fold(first.to_owned(), |mut acc, item| {
+                acc.push(' ');
+                acc.push_str(item);
+                acc
+            }),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct Line<T: Grammar> {
     pub start: u32,
     pub end: u32,
@@ -41,7 +72,7 @@ pub fn to_lines<T: Grammar>(root: &ResolvedNode<T::Syntax>) -> Vec<Line<T>> {
         let Some(tok) = el.as_token() else { continue };
         let start: u32 = tok.text_range().start().into();
         let end = start + tok.text().len() as u32;
-        if tok.kind() == T::newline() {
+        if tok.kind() == T::Syntax::newline() {
             lines.last_mut().unwrap().end = start;
             lines.push(Line {
                 start: end,
@@ -56,7 +87,7 @@ pub fn to_lines<T: Grammar>(root: &ResolvedNode<T::Syntax>) -> Vec<Line<T>> {
             kind: tok.kind(),
             text: tok.text().to_string(),
             start,
-            decos: Vec::new(),
+            marks: Vec::new(),
         });
     }
     lines

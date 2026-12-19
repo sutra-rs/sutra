@@ -3,7 +3,7 @@ use sutra_core::{Document, WorkspaceStoreFields};
 use sutra_engine::Buffer;
 use sutra_syntax::BufferGrammar;
 use sutra_typst::Shared;
-use sutra_zurich::{Model, ui::ZurichProps};
+use sutra_zurich::{Model, deco::Decorations, ui::ZurichProps};
 use zgui::{prelude::*, tokio::watch_signal};
 
 use crate::{
@@ -34,15 +34,17 @@ pub fn Document(doc: Document) -> impl IntoView {
     let Some(initial) = files.open(doc.file_id) else {
         return AnyView::new(view! { "can't open this file" });
     };
-    let buffer = Buffer::from_rope(initial, LineType::Unicode);
+    let buffer = RwSignal::new(Buffer::from_rope(initial, LineType::Unicode));
     let mut model: Model<BufferGrammar> = Model::new(buffer);
     model.on_change(move |change| {
         files.update(|s| s.set_buffer(doc.file_id, change.rope.clone()));
     });
-
+    let decos = Signal::derive_local(|| {
+        Decorations::default()
+    });
     let _compiled = watch_signal(out_rx);
 
     AnyView::new(view! {
-        Zurich(model)
+        Zurich(model, decos)
     })
 }

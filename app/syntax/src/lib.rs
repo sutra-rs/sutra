@@ -8,21 +8,17 @@ use cstree::{
 };
 
 use ropey::{Rope, RopeSlice};
-use sutra_engine::{Buffer, EditMode};
-use sutra_zurich::{deco::Decorations, lexeme::Grammar};
-use text_size::TextRange;
+use sutra_zurich::lexeme::Grammar;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Style {
     Selection,
-    Cursor,
 }
 
 impl sutra_zurich::lexeme::Style for Style {
     fn class(&self) -> &str {
         match self {
             Style::Selection => "selection",
-            Style::Cursor => "cursor",
         }
     }
 }
@@ -36,6 +32,13 @@ pub enum SyntaxKind {
     Whitespace,
 }
 
+impl sutra_zurich::Syntax for SyntaxKind {
+    fn newline() -> Self {
+        SyntaxKind::Newline
+    }
+}
+
+#[derive(Debug)]
 pub struct BufferGrammar {
     cache: NodeCache<'static, Interner>,
 }
@@ -61,10 +64,6 @@ impl Grammar for BufferGrammar {
         p.parse_root();
         let (green, _) = p.builder.finish();
         SyntaxNode::new_root_with_resolver(green, self.cache.interner().clone())
-    }
-
-    fn newline() -> Self::Syntax {
-        SyntaxKind::Newline
     }
 }
 
@@ -125,20 +124,4 @@ fn classify(c: char) -> SyntaxKind {
         c if c.is_whitespace() => SyntaxKind::Whitespace,
         _ => SyntaxKind::Text,
     }
-}
-
-pub fn visible_decorations(buffer: &Buffer) -> Decorations<BufferGrammar> {
-    let sel = buffer.selection();
-    let mode = buffer.mode;
-    let mut all = Decorations::default();
-    for cursor in sel.cursors() {
-        let start = (cursor.head.min(cursor.anchor) as u32).into();
-        let end = (cursor.head.max(cursor.anchor) as u32).into();
-        if matches!(mode, EditMode::Insert) {
-            all.add(TextRange::new(start, end), Style::Cursor);
-            continue;
-        }
-        all.add(TextRange::new(start, end), Style::Selection);
-    }
-    all
 }

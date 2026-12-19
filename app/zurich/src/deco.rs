@@ -1,14 +1,15 @@
 use text_size::TextRange;
 
-use crate::lexeme::{Grammar, Lexeme, Line};
+use crate::lexeme::Syntax;
+use crate::lexeme::{Grammar, Lexeme, Line, Mark};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, PartialEq)]
 pub struct Decoration<T: Grammar> {
     pub range: TextRange,
-    pub style: T::Style,
+    pub mark: Mark<T::Style>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, PartialEq)]
 pub struct Decorations<T: Grammar> {
     items: Vec<Decoration<T>>,
 }
@@ -22,18 +23,23 @@ impl<T: Grammar> Default for Decorations<T> {
 }
 
 impl<T: Grammar> Decorations<T> {
-    pub fn add(&mut self, range: TextRange, style: T::Style) {
-        if !range.is_empty() {
-            self.items.push(Decoration { range, style });
-        }
+    pub fn add(&mut self, range: TextRange, mark: Mark<T::Style>) {
+        self.items.push(Decoration { range, mark });
     }
 
     pub fn items(&self) -> &[Decoration<T>] {
         &self.items
     }
 
-    pub fn clear(&mut self, style: T::Style) {
-        self.items.retain(|d| d.style != style);
+    // todo: improve
+    pub fn extend_clone(&mut self, other: &Decorations<T>) {
+        for item in &other.items {
+            self.items.push(item.clone());
+        }
+    }
+
+    pub fn clear(&mut self, mark: Mark<T::Style>) {
+        self.items.retain(|d| d.mark != mark);
     }
 
     pub fn apply_edit(&mut self, at: u32, removed: u32, inserted: u32) {
@@ -58,14 +64,37 @@ impl<T: Grammar> Decorations<T> {
 pub fn decorate<T: Grammar>(lines: &[Line<T>], decos: &Decorations<T>) -> Vec<Line<T>> {
     lines
         .iter()
-        .map(|line| Line {
-            start: line.start,
-            end: line.end,
-            pieces: line
+        .map(|line| {
+            let mut pieces: Vec<Lexeme<T>> = line
                 .pieces
                 .iter()
                 .flat_map(|p| split_piece(p, decos))
-                .collect(),
+                .collect();
+            for d in decos.items.iter().filter(|d| d.range.is_empty()) {
+                let at = u32::from(d.range.start());
+                if at < line.start || at > line.end {
+                    continue;
+                }
+                let i = pieces.partition_point(|p| p.start < at);
+                let kind = pieces
+                    .get(i)
+                    .or(pieces.last())
+                    .map_or(T::Syntax::newline(), |p| p.kind);
+                pieces.insert(
+                    i,
+                    Lexeme {
+                        kind,
+                        text: String::new(),
+                        start: at,
+                        marks: vec![d.mark],
+                    },
+                );
+            }
+            Line {
+                start: line.start,
+                end: line.end,
+                pieces,
+            }
         })
         .collect()
 }
@@ -90,13 +119,30 @@ fn split_piece<T: Grammar>(p: &Lexeme<T>, decos: &Decorations<T>) -> Vec<Lexeme<
                 kind: p.kind,
                 text: p.text[(a - p.start) as usize..(b - p.start) as usize].to_string(),
                 start: a,
-                decos: decos
+                marks: decos
                     .items
                     .iter()
                     .filter(|d| u32::from(d.range.start()) <= a && b <= u32::from(d.range.end()))
-                    .map(|d| d.style)
+                    .map(|d| d.mark)
                     .collect(),
             }
         })
         .collect()
+}
+
+impl<T: Grammar> Clone for Decorations<T> {
+    fn clone(&self) -> Self {
+        Self {
+            items: self.items.clone(),
+        }
+    }
+}
+
+impl<T: Grammar> Clone for Decoration<T> {
+    fn clone(&self) -> Self {
+        Self {
+            range: self.range,
+            mark: self.mark,
+        }
+    }
 }
