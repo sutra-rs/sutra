@@ -2,7 +2,7 @@ use sutra_engine::{Buffer, cursor::Cursor, ropey::Rope};
 use zgui::{
     prelude::*,
     view::events::{Input, KeyDown},
-    vocab::EditCause,
+    vocab::{Deletion, EditCause},
 };
 
 use crate::lexeme::Grammar;
@@ -19,23 +19,11 @@ pub fn handle_input(buf: &mut Buffer, cx: &EventCx<'_, Input>) {
     match edit.cause {
         EditCause::Insert(_) => {
             let txt = sanitize(&cx.value);
-            dbg!(&txt);
-            let rope = buf.text().clone();
-            buf.change(|cursor| {
-                let at = cursor.block(&rope);
-                (at, at, Some(txt.clone()))
-            });
-            buf.selection_mut().advance(txt.len() as isize);
+            buf.append(&txt);
         }
-        EditCause::Delete(_) => {
-            let rope = buf.text().clone();
-            buf.change(|cursor| {
-                let at = cursor.block(&rope);
-                (at.saturating_sub(1), at, None)
-            });
-            buf.selection_mut().advance(-1);
-        }
-        EditCause::Undo => {}
+        EditCause::Delete(Deletion::Forward) => buf.delete_forwards(),
+        EditCause::Delete(Deletion::Backward) => buf.delete_backwards(),
+        EditCause::Undo => {},
         EditCause::Redo => {}
         _ => {}
     }
@@ -53,29 +41,20 @@ pub fn handle_keydown(buf: &mut Buffer, cx: &EventCx<'_, KeyDown>) {
     match cx.key {
         Key::Named(NamedKey::Enter) => {
             cx.prevent_default();
-            let rope = buf.text().clone();
-            buf.change(|cursor| {
-                let at = cursor.block(&rope);
-                (at, at, Some("\n".to_string()))
-            });
-            buf.selection_mut().advance(1);
-        },
+            buf.break_line();
+        }
         Key::Named(NamedKey::ArrowRight) => {
             cx.prevent_default();
             buf.selection_mut().advance(1);
-        },
+        }
         Key::Named(NamedKey::ArrowLeft) => {
             cx.prevent_default();
             buf.selection_mut().advance(-1);
         }
-        Key::Named(NamedKey::ArrowUp) => {
+        Key::Named(NamedKey::ArrowUp | NamedKey::ArrowDown) => {
             cx.prevent_default();
         }
-        Key::Named(NamedKey::ArrowDown) => {
-            cx.prevent_default();
-        }
-        _ => {
-        }
+        _ => {}
     }
 }
 

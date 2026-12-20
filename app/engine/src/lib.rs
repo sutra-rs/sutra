@@ -1,3 +1,5 @@
+#![feature(integer_cast_extras)]
+
 use std::fmt::Display;
 
 use ropey::{LineType, Rope, RopeSlice, iter::Lines};
@@ -5,6 +7,7 @@ use ropey::{LineType, Rope, RopeSlice, iter::Lines};
 use crate::cursor::{Cursor, Selection};
 
 pub mod cursor;
+pub mod text;
 
 pub extern crate ropey;
 
@@ -13,6 +16,7 @@ pub struct Buffer {
     text: Rope,
     selection: Selection,
     line_type: LineType,
+    rev: u64,
 }
 
 impl Buffer {
@@ -21,6 +25,7 @@ impl Buffer {
             text: Rope::from_str(text),
             selection: Selection::default(),
             line_type,
+            rev: 0,
         }
     }
 
@@ -55,6 +60,47 @@ impl Buffer {
         &mut self.selection
     }
 
+    pub fn append<T>(&mut self, text: &T)
+    where
+        T: ToString + ?Sized,
+    {
+        let string = text.to_string();
+        let size = string.len().saturating_cast_signed();
+        let rope = self.text.clone();
+        self.change(|cursor| {
+            let at = cursor.block(&rope);
+            (at, at, Some(string.clone()))
+        });
+        self.selection_mut().advance(size);
+    }
+
+    pub fn select_all(&mut self) {
+        let head = self.text.len();
+        self.selection_mut().set(Cursor::new(0, head));
+    }
+
+    pub fn delete_forwards(&mut self) {
+        let rope = self.text().clone();
+        self.change(|cursor| {
+            let at = cursor.block(&rope);
+            (at, at + 1, None)
+        });
+    }
+
+    pub fn delete_backwards(&mut self) {
+        let rope = self.text().clone();
+        self.change(|cursor| {
+            let at = cursor.block(&rope);
+            (at.saturating_sub(1), at, None)
+        });
+        // todo remove
+        self.selection_mut().advance(-1);
+    }
+
+    pub fn break_line(&mut self) {
+        self.append("\n");
+    }
+
     pub fn index_of(&self, line: usize, col: usize) -> usize {
         let offset = self.text.line_to_byte_idx(line, self.line_type);
         offset + col
@@ -82,6 +128,7 @@ impl Buffer {
             text,
             line_type,
             selection: Selection::default(),
+            rev: 0,
         }
     }
 
@@ -89,11 +136,16 @@ impl Buffer {
         &self.text
     }
 
+    pub fn rev(&self) -> u64 {
+        self.rev
+    }
+
     pub fn apply(&mut self, tx: &Transaction) {
         tx.changes.apply(&mut self.text);
         if let Some(selection) = &tx.selection {
             self.selection = selection.clone();
         }
+        self.rev += 1;
     }
 
     pub fn change(&mut self, map: impl Fn(&Cursor) -> Change) {
@@ -127,6 +179,7 @@ pub struct Changes {
 
 impl Changes {
     pub fn apply(&self, content: &mut Rope) {
+        let len = content.len();
         let mut pos = 0;
         for operation in &self.ops {
             match operation {
@@ -138,6 +191,9 @@ impl Changes {
                     pos += u;
                 }
                 Operation::Delete(num) => {
+                    if pos + num > len {
+                        continue;
+                    }
                     content.remove(pos..pos + num);
                 }
             }

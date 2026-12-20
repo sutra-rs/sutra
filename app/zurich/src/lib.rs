@@ -11,6 +11,7 @@ pub mod bus;
 pub mod deco;
 pub mod lexeme;
 pub mod ui;
+pub mod keymap;
 
 pub extern crate cstree;
 
