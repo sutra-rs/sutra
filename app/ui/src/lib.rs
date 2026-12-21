@@ -19,13 +19,20 @@ const SHEET: &str = css!(
     ".main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }"
 );
 
+static JETBRAINS_MONO: &[u8] = include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf");
+
 pub fn launch(workspace: Workspace) -> Result<(), zgui::Error> {
     let ws = Store::new(workspace);
+    let fonts = Fonts::system();
+    fonts
+        .register(Arc::new(JETBRAINS_MONO), Some("JetBrains Mono"))
+        .expect("couldn't register jetbrains mono");
 
     app()
         .with_title("sutra")
         .with_size(720.0, 480.0)
         .with_stylesheet(SHEET)
+        .with_fonts(fonts)
         .run(move || {
             let files = Arc::new(Files::monitoring(ws.root().get_untracked()).expect("files"));
             let snapshot = watch_signal(files.subscribe());

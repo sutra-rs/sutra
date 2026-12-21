@@ -20,11 +20,11 @@ impl Cursor {
     }
 
     pub fn shrink_head(&mut self) {
-        self.head = self.anchor;
+        self.head = self.anchor.saturating_add(1);
     }
 
     pub fn shrink_anchor(&mut self) {
-        self.anchor = self.head;
+        self.anchor = self.head.saturating_sub(1);
     }
 }
 
@@ -37,7 +37,7 @@ pub struct Selection {
 impl Default for Selection {
     fn default() -> Self {
         Self {
-            cursors: vec![Cursor { head: 0, anchor: 0 }],
+            cursors: vec![Cursor { head: 1, anchor: 0 }],
             primary_index: 0,
         }
     }
@@ -60,9 +60,39 @@ impl Selection {
         }
     }
 
+    pub fn right(&mut self) {
+        for cursor in &mut self.cursors {
+            cursor.anchor = cursor.head;
+            cursor.head += 1;
+        }
+    }
+
+    pub fn right_saturating(&mut self, length: usize) {
+        for cursor in &mut self.cursors {
+            if cursor.head == length+1 {
+                continue;
+            }
+            cursor.anchor = cursor.head;
+            cursor.head += 1;
+        }
+    }
+
+    pub fn advance_saturating(&mut self, delta: isize, length: usize) {
+        for cursor in &mut self.cursors {
+            cursor.anchor = cursor.anchor.saturating_add_signed(delta).min(length);
+            cursor.head = cursor.head.saturating_add_signed(delta).min(length);
+        }
+    }
+
     pub fn advance_head(&mut self, delta: isize) {
         for cursor in &mut self.cursors {
             cursor.head = cursor.head.saturating_add_signed(delta);
+        }
+    }
+
+    pub fn advance_head_saturating(&mut self, delta: isize, length: usize) {
+        for cursor in &mut self.cursors {
+            cursor.head = cursor.head.saturating_add_signed(delta).min(length);
         }
     }
 

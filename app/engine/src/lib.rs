@@ -97,6 +97,26 @@ impl Buffer {
         self.selection_mut().advance(-1);
     }
 
+    pub fn left(&mut self) {
+        self.advance(-1);
+        self.selection_mut().shrink_anchors();
+    }
+    
+    pub fn right(&mut self) {
+        let len = self.text.len();
+        self.selection_mut().right_saturating(len);
+    }
+
+    pub fn advance(&mut self, delta: isize) {
+        let len = self.text.len();
+        self.selection_mut().advance_saturating(delta, len);
+    }
+
+    pub fn advance_head(&mut self, delta: isize) {
+        let len = self.text.len();
+        self.selection_mut().advance_head_saturating(delta, len);
+    }
+
     pub fn break_line(&mut self) {
         self.append("\n");
     }

@@ -20,6 +20,7 @@ use crate::{
 style! { ZurichSheet =>
     ":scope {
         display: block;
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
         flex: 1 1 auto;
         align-self: stretch;
         min-width: 0;
@@ -36,10 +37,20 @@ style! { ZurichSheet =>
     }
     :scope .bar {
         display: inline-block;
-        width: 0;
-        height: 1.2em;
-        border-left: 1px solid red;
-        margin-right: -1px;
+        position: relative;
+    }
+    :scope .bar::after {
+        position: absolute;
+        height: 100%;
+        top: 0;
+        left: 0;
+        content: '';
+        width: 1.25px;
+        background-color: red;
+    }
+    :scope .selection {
+        display: inline-block;
+        background-color: rgb(0, 0, 255, 0.3);
     }
     "
 }
@@ -49,9 +60,9 @@ const BUF_STR: &str = "  ";
 #[component]
 pub fn Zurich<T, C>(
     model: Model<T>,
-    context: RwSignal<C>,
     cmds: Commands<C>,
-    keymap: Keymap,
+    #[prop(into)] keymap: RwSignal<Keymap>,
+    #[prop(into)] context: RwSignal<C>,
     #[prop(into)] decos: Signal<Decorations<T>, LocalStorage>,
     #[prop(into, optional)] width: Option<String>,
     #[prop(into, optional)] height: Option<String>,
@@ -74,6 +85,7 @@ where
     let init = RenderEffect::new(move |_| {
         if input_ref.get().is_some() {
             reset_field();
+            input_ref.focus();
         }
     });
     let lines = move || {
@@ -86,7 +98,6 @@ where
         decorations.extend_clone(&extras);
         decorate(&lines, &decorations)
     };
-
     on_cleanup_local(move || drop(init));
 
     view! {
@@ -109,7 +120,7 @@ where
                     model.buf.update(|buf| {
                         pending.update(|pending| {
                             context.with_untracked(|context| {
-                                handle_keydown(buf, &keymap, &cmds, context, pending, cx);
+                                handle_keydown(buf, keymap, &cmds, context, pending, cx);
                             });
                         });
                     });
@@ -182,8 +193,15 @@ pub fn visible_decorations<T: Grammar>(buffer: &Buffer) -> Decorations<T> {
     let sel = buffer.selection();
     let mut all = Decorations::default();
     for cursor in sel.cursors() {
-        let pos = (cursor.anchor as u32).into();
-        all.add(TextRange::new(pos, pos), Mark::Bar);
+        let block = (cursor.block(buffer.text()) as u32).into();
+        let head = (cursor.head as u32).into();
+        let anchor = (cursor.anchor as u32).into();
+        println!("sels: head={head:?} block={block:?} anchor={anchor:?}");
+        if anchor == block {
+            all.add(TextRange::new(block, block), Mark::Bar);
+        } else {
+            all.add(TextRange::new(anchor, head), Mark::Selection);
+        }
     }
     all
 }

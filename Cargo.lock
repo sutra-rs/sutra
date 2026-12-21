@@ -6264,10 +6264,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "sutra-keymap"
-version = "0.1.0"
-
-[[package]]
 name = "sutra-syntax"
 version = "0.1.0"
 dependencies = [

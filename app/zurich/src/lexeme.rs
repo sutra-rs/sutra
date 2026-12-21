@@ -30,6 +30,7 @@ pub struct Lexeme<T: Grammar> {
 pub enum Mark<T: Style> {
     Deco(T),
     Bar,
+    Selection,
 }
 
 impl<T: Style> Mark<T> {
@@ -37,6 +38,7 @@ impl<T: Style> Mark<T> {
         match self {
             Mark::Deco(deco) => deco.class(),
             Mark::Bar => "bar",
+            Mark::Selection => "selection",
         }
     }
 }

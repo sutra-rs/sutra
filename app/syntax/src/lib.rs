@@ -12,13 +12,13 @@ use sutra_zurich::lexeme::Grammar;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Style {
-    Selection,
+    Bold,
 }
 
 impl sutra_zurich::lexeme::Style for Style {
     fn class(&self) -> &str {
         match self {
-            Style::Selection => "selection",
+            Style::Bold => "bold",
         }
     }
 }

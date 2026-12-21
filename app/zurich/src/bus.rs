@@ -40,7 +40,7 @@ fn sanitize(s: &str) -> String {
 
 pub fn handle_keydown<State: Clone + Context>(
     buf: &mut Buffer,
-    keymap: &Keymap,
+    keymap: RwSignal<Keymap>,
     cmds: &Commands<State>,
     state: &State,
     pending: &mut Vec<Chord>,
@@ -53,9 +53,8 @@ pub fn handle_keydown<State: Clone + Context>(
         code: cx.key_without_modifiers.clone(),
         modifiers: cx.modifiers.held(),
     });
-    match keymap.step(pending, state) {
+    match keymap.read().step(pending, state) {
         Step::Run(name) => {
-            dbg!(name);
             cx.prevent_default();
             pending.clear();
             if let Some(handler) = cmds.get(name) {
@@ -69,29 +68,20 @@ pub fn handle_keydown<State: Clone + Context>(
         }
         Step::Miss => {
             pending.clear();
-            handle_unbound(buf, cx);
+            handle_unbound(cx);
         }
     }
 }
 
-fn handle_unbound(buf: &mut Buffer, cx: &EventCx<'_, KeyDown>) {
-    match cx.key {
-        Key::Named(NamedKey::Enter) => {
-            cx.prevent_default();
-            buf.break_line();
-        }
-        Key::Named(NamedKey::ArrowRight) => {
-            cx.prevent_default();
-            buf.selection_mut().advance(1);
-        }
-        Key::Named(NamedKey::ArrowLeft) => {
-            cx.prevent_default();
-            buf.selection_mut().advance(-1);
-        }
-        Key::Named(NamedKey::ArrowUp | NamedKey::ArrowDown) => {
-            cx.prevent_default();
-        }
-        _ => {}
+fn handle_unbound(cx: &EventCx<'_, KeyDown>) {
+    if let Key::Named(
+            NamedKey::Enter
+            | NamedKey::ArrowRight
+            | NamedKey::ArrowLeft
+            | NamedKey::ArrowUp
+            | NamedKey::ArrowDown,
+        ) = cx.key {
+        cx.prevent_default();
     }
 }
 

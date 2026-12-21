@@ -45,7 +45,7 @@ pub fn Document(doc: Document) -> impl IntoView {
     let mut model: Model<BufferGrammar> = Model::new(buffer);
     let context = RwSignal::new(DocContext {});
     let cmds = Commands::default();
-    let keymap = Keymap::default();
+    let keymap = RwSignal::new(Keymap::default());
     model.on_change(move |change| {
         files.update(|s| s.set_buffer(doc.file_id, change.rope.clone()));
     });

@@ -23,11 +23,13 @@ impl<T: Context> Default for Commands<T> {
                 buf.break_line();
             };
             "left" => |_, buf| {
-                buf.selection_mut().advance(-1);
+                buf.left();
             };
             "right" => |_, buf| {
-                dbg!("are");
-                buf.selection_mut().advance(1);
+                buf.right();
+            };
+            "select_all" => |_, buf| {
+                buf.select_all();
             };
         }
     }

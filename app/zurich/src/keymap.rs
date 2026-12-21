@@ -175,6 +175,7 @@ impl Default for Keymap {
         keymap! {
             Enter => "newline";
             ArrowLeft => "left";
+            Ctrl+A => "select_all";
             ArrowRight => "right";
         }
     }
