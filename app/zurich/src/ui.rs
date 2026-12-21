@@ -11,7 +11,9 @@ use zgui::{
 use crate::{
     Model,
     bus::{handle_input, handle_keydown, handle_mousedown},
+    cmd::Commands,
     deco::{Decorations, decorate},
+    keymap::{Chord, Context, Keymap},
     lexeme::{Grammar, Line, Mark, to_lines},
 };
 
@@ -45,19 +47,24 @@ style! { ZurichSheet =>
 const BUF_STR: &str = "  ";
 
 #[component]
-pub fn Zurich<T>(
+pub fn Zurich<T, C>(
     model: Model<T>,
+    context: RwSignal<C>,
+    cmds: Commands<C>,
+    keymap: Keymap,
     #[prop(into)] decos: Signal<Decorations<T>, LocalStorage>,
     #[prop(into, optional)] width: Option<String>,
     #[prop(into, optional)] height: Option<String>,
 ) -> impl IntoView
 where
     T: Grammar + Debug,
+    C: Context + 'static,
 {
     install_stylesheet(ZurichSheet::CLASS, ZurichSheet::CSS);
     let flex = (width.is_some() || height.is_some()).then(|| "0 0 auto".to_owned());
     let lines_ref = NodeRef::new();
     let input_ref = NodeRef::new();
+    let pending = RwSignal::new(Vec::<Chord>::new());
 
     let reset_field = move || {
         input_ref.set_value(BUF_STR);
@@ -100,7 +107,11 @@ where
                 },
                 on:key_down = move |cx| {
                     model.buf.update(|buf| {
-                        handle_keydown(buf, cx);
+                        pending.update(|pending| {
+                            context.with_untracked(|context| {
+                                handle_keydown(buf, &keymap, &cmds, context, pending, cx);
+                            });
+                        });
                     });
                 },
             )

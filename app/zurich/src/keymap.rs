@@ -1,29 +1,223 @@
 use std::{
-    collections::HashMap,
     fmt::{Display, Formatter, Write},
     str::FromStr,
 };
 
+use crate::keymap;
+use rapidhash::RapidHashMap;
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_with::{DeserializeFromStr, SerializeDisplay};
 use thiserror::Error;
 use toml::Value;
+use zgui::vocab::{Key, Modifiers, NamedKey};
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct Keymap(HashMap<String, Bind>);
+#[derive(Debug, Clone, PartialEq, Eq, Hash, SerializeDisplay, DeserializeFromStr)]
+pub struct Chord {
+    pub code: Key,
+    pub modifiers: Modifiers,
+}
+
+const MODIFIERS: [(&str, Modifiers); 4] = [
+    ("ctrl", Modifiers::CONTROL),
+    ("alt", Modifiers::ALT),
+    ("shift", Modifiers::SHIFT),
+    ("meta", Modifiers::META),
+];
+
+impl Display for Chord {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        for (name, modifier) in MODIFIERS {
+            if self.modifiers.contains(modifier) {
+                write!(f, "{name}+")?;
+            }
+        }
+        match &self.code {
+            Key::Named(NamedKey::Space) => f.write_str("Space"),
+            Key::Dead(_) => f.write_str("Dead"),
+            key => f.write_str(key.as_str().unwrap_or("Unidentified")),
+        }
+    }
+}
+
+impl FromStr for Chord {
+    type Err = ChordError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let mut parts: Vec<&str> = s.split('+').map(str::trim).collect();
+        let key = if parts.ends_with(&["", ""]) {
+            parts.truncate(parts.len() - 2);
+            "+"
+        } else {
+            parts.pop().unwrap_or_default()
+        };
+        let mut modifiers = Modifiers::NONE;
+        for part in parts {
+            let Some(&(_, modifier)) = MODIFIERS
+                .iter()
+                .find(|(name, _)| name.eq_ignore_ascii_case(part))
+            else {
+                return Err(ChordError::UnknownModifier(part.to_owned()));
+            };
+            if modifiers.contains(modifier) {
+                return Err(ChordError::RepeatedModifier(part.to_owned()));
+            }
+            modifiers |= modifier;
+        }
+        Ok(Chord {
+            code: parse_key(key)?,
+            modifiers,
+        })
+    }
+}
+
+fn parse_key(text: &str) -> Result<Key, ChordError> {
+    if text.is_empty() {
+        return Err(ChordError::MissingKey);
+    }
+    if text.eq_ignore_ascii_case("space") {
+        return Ok(Key::Named(NamedKey::Space));
+    }
+    let mut chars = text.chars();
+    if let (Some(c), None) = (chars.next(), chars.next()) {
+        return Ok(Key::character(c.to_lowercase().collect::<String>()));
+    }
+    NamedKey::ALL
+        .iter()
+        .find(|named| named.as_str().eq_ignore_ascii_case(text))
+        .map(|&named| Key::Named(named))
+        .ok_or_else(|| ChordError::UnknownKey(text.to_owned()))
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
+pub enum ChordError {
+    #[error("`{0}` is not a modifier")]
+    UnknownModifier(String),
+    #[error("`{0}` is given more than once")]
+    RepeatedModifier(String),
+    #[error("`{0}` is not a key")]
+    UnknownKey(String),
+    #[error("the chord has no key")]
+    MissingKey,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Keymap(RapidHashMap<Chord, Node>);
+
+pub enum Step<'a> {
+    Run(&'a str),
+    Wait,
+    Miss,
+}
+
+impl Keymap {
+    pub fn new() -> Self {
+        Self(RapidHashMap::default())
+    }
+
+    pub fn insert(&mut self, keys: &[Chord], bind: Bind) {
+        let Some((last, init)) = keys.split_last() else {
+            return;
+        };
+        let mut table = &mut self.0;
+        for key in init {
+            let node = table
+                .entry(key.clone())
+                .or_insert_with(|| Node::Table(RapidHashMap::default()));
+            if !matches!(node, Node::Table(_)) {
+                *node = Node::Table(RapidHashMap::default());
+            }
+            let Node::Table(next) = node else {
+                unreachable!()
+            };
+            table = next;
+        }
+        table.insert(last.clone(), Node::Bind(bind));
+    }
+
+    pub fn step(&self, keys: &[Chord], cx: &impl Context) -> Step<'_> {
+        let Some((last, init)) = keys.split_last() else {
+            return Step::Miss;
+        };
+        let mut table = &self.0;
+        for key in init {
+            match table.get(key) {
+                Some(Node::Table(next)) => table = next,
+                _ => return Step::Miss,
+            }
+        }
+        match table.get(last) {
+            Some(Node::Bind(bind)) if bind.when.eval(cx) => Step::Run(&bind.command),
+            Some(Node::Table(next)) if live(next, cx) => Step::Wait,
+            _ => Step::Miss,
+        }
+    }
+}
+
+fn live(table: &RapidHashMap<Chord, Node>, cx: &impl Context) -> bool {
+    table.values().any(|node| match node {
+        Node::Bind(bind) => bind.when.eval(cx),
+        Node::Table(next) => live(next, cx),
+    })
+}
+
+impl<'de> Deserialize<'de> for Keymap {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        match Node::deserialize(d)? {
+            Node::Table(table) => Ok(Keymap(table)),
+            Node::Bind(_) => Err(D::Error::custom("expected a table of keys")),
+        }
+    }
+}
+
+impl Default for Keymap {
+    fn default() -> Self {
+        keymap! {
+            Enter => "newline";
+            ArrowLeft => "left";
+            ArrowRight => "right";
+        }
+    }
+}
+
+#[macro_export]
+macro_rules! keymap {
+    { $( $( $first:ident $(+ $rest:ident)* )+ => $cmd:expr );* $(;)? } => {{
+        let mut keymap = $crate::keymap::Keymap::new();
+        $(
+            keymap.insert(
+                &[$({
+                    let text = concat!(stringify!($first) $(, "+", stringify!($rest))*);
+                    text.parse::<$crate::keymap::Chord>()
+                        .unwrap_or_else(|e| panic!("{text}: {e}"))
+                }),+],
+                $crate::keymap::Bind::always($cmd.into()),
+            );
+        )*
+        keymap
+    }};
+}
 
 #[derive(Debug, Serialize)]
 #[serde(untagged)]
 pub enum Node {
     Bind(Bind),
-    Table(HashMap<String, Node>),
+    Table(RapidHashMap<Chord, Node>),
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Bind {
     command: String,
     when: Pred,
+}
+
+impl Bind {
+    pub fn always(command: String) -> Self {
+        Bind {
+            command,
+            when: Pred::True,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, SerializeDisplay, DeserializeFromStr)]
@@ -33,6 +227,22 @@ pub enum Pred {
     Not(Box<Pred>),
     And(Vec<Pred>),
     Or(Vec<Pred>),
+}
+
+pub trait Context: Clone + Send + Sync {
+    fn get(&self, name: &str) -> Option<Value>;
+}
+
+impl Pred {
+    pub fn eval(&self, cx: &impl Context) -> bool {
+        match self {
+            Pred::True => true,
+            Pred::Eq(name, value) => cx.get(name).as_ref() == Some(value),
+            Pred::Not(pred) => !pred.eval(cx),
+            Pred::And(preds) => preds.iter().all(|p| p.eval(cx)),
+            Pred::Or(preds) => preds.iter().any(|p| p.eval(cx)),
+        }
+    }
 }
 
 impl<'de> Deserialize<'de> for Node {
@@ -69,14 +279,15 @@ impl Node {
                     let p = if path.is_empty() {
                         k.clone()
                     } else {
-                        format!("{path}.{k}")
+                        format!("{path} {k}")
                     };
-                    Node::from_value(v, &p).map(|n| (k, n))
+                    let chord = k.parse::<Chord>().map_err(|e| format!("{p}: {e}"))?;
+                    Node::from_value(v, &p).map(|n| (chord, n))
                 })
                 .collect::<Result<_, _>>()
                 .map(Node::Table),
             other => Err(format!(
-                "{path}: expected a string or a table, found {}",
+                "{path}: expected a string or a table but found {}",
                 other.type_str()
             )),
         }

@@ -5,7 +5,11 @@ use zgui::{
     vocab::{Deletion, EditCause},
 };
 
-use crate::lexeme::Grammar;
+use crate::{
+    cmd::Commands,
+    keymap::{Chord, Context, Keymap, Step},
+    lexeme::Grammar,
+};
 
 pub struct Change {
     pub rope: Rope,
@@ -23,8 +27,6 @@ pub fn handle_input(buf: &mut Buffer, cx: &EventCx<'_, Input>) {
         }
         EditCause::Delete(Deletion::Forward) => buf.delete_forwards(),
         EditCause::Delete(Deletion::Backward) => buf.delete_backwards(),
-        EditCause::Undo => {},
-        EditCause::Redo => {}
         _ => {}
     }
 }
@@ -36,8 +38,43 @@ fn sanitize(s: &str) -> String {
     chars.collect()
 }
 
-pub fn handle_keydown(buf: &mut Buffer, cx: &EventCx<'_, KeyDown>) {
-    dbg!(&cx.key);
+pub fn handle_keydown<State: Clone + Context>(
+    buf: &mut Buffer,
+    keymap: &Keymap,
+    cmds: &Commands<State>,
+    state: &State,
+    pending: &mut Vec<Chord>,
+    cx: &EventCx<'_, KeyDown>,
+) {
+    if cx.key.is_modifier() {
+        return;
+    }
+    pending.push(Chord {
+        code: cx.key_without_modifiers.clone(),
+        modifiers: cx.modifiers.held(),
+    });
+    match keymap.step(pending, state) {
+        Step::Run(name) => {
+            dbg!(name);
+            cx.prevent_default();
+            pending.clear();
+            if let Some(handler) = cmds.get(name) {
+                handler(state.clone(), buf);
+            }
+        }
+        Step::Wait => cx.prevent_default(),
+        Step::Miss if pending.len() > 1 => {
+            cx.prevent_default();
+            pending.clear();
+        }
+        Step::Miss => {
+            pending.clear();
+            handle_unbound(buf, cx);
+        }
+    }
+}
+
+fn handle_unbound(buf: &mut Buffer, cx: &EventCx<'_, KeyDown>) {
     match cx.key {
         Key::Named(NamedKey::Enter) => {
             cx.prevent_default();

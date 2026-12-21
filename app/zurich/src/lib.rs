@@ -8,12 +8,14 @@ use crate::{bus::Change, lexeme::Grammar};
 pub use crate::lexeme::{Style, Syntax};
 
 pub mod bus;
+pub mod cmd;
 pub mod deco;
+pub mod keymap;
 pub mod lexeme;
 pub mod ui;
-pub mod keymap;
 
 pub extern crate cstree;
+pub extern crate toml;
 
 pub struct Model<T: Grammar> {
     pub(crate) buf: RwSignal<Buffer>,
