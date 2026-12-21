@@ -194,13 +194,11 @@ pub fn visible_decorations<T: Grammar>(buffer: &Buffer) -> Decorations<T> {
     let mut all = Decorations::default();
     for cursor in sel.cursors() {
         let block = (cursor.block(buffer.text()) as u32).into();
-        let head = (cursor.head as u32).into();
         let anchor = (cursor.anchor as u32).into();
-        println!("sels: head={head:?} block={block:?} anchor={anchor:?}");
         if anchor == block {
             all.add(TextRange::new(block, block), Mark::Bar);
         } else {
-            all.add(TextRange::new(anchor, head), Mark::Selection);
+            all.add(TextRange::new(anchor, block), Mark::Selection);
         }
     }
     all
