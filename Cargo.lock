@@ -6321,7 +6321,6 @@ dependencies = [
  "ropey",
  "sutra-engine",
  "sutra-zurich",
- "text-size",
 ]
 
 [[package]]
@@ -6370,7 +6369,6 @@ dependencies = [
  "serde_with",
  "smallvec",
  "sutra-engine",
- "text-size",
  "thiserror 2.0.21",
  "toml 1.2.3+spec-1.1.0",
  "zgui",
@@ -6495,12 +6493,6 @@ checksum = "06794f8f6c5c898b3275aebefa6b8a1cb24cd2c6c79397ab15774837a0bc5755"
 dependencies = [
  "winapi-util",
 ]
-
-[[package]]
-name = "text-size"
-version = "1.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f18aa187839b2bdb1ad2fa35ead8c4c2976b64e4363c386d45ac0f7ee85c9233"
 
 [[package]]
 name = "thin-vec"

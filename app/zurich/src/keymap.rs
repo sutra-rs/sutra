@@ -175,8 +175,10 @@ impl Default for Keymap {
         keymap! {
             Enter => "newline";
             ArrowLeft => "left";
-            Ctrl+A => "select_all";
+            Shift+ArrowLeft => "expand_left";
+            Shift+ArrowRight => "expand_right";
             ArrowRight => "right";
+            Ctrl+A => "select_all";
         }
     }
 }

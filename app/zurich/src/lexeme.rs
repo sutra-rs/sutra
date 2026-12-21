@@ -22,7 +22,7 @@ pub trait Grammar: Default + 'static {
 pub struct Lexeme<T: Grammar> {
     pub kind: T::Syntax,
     pub text: String,
-    pub start: u32,
+    pub start: usize,
     pub marks: Vec<Mark<T::Style>>,
 }
 
@@ -59,8 +59,8 @@ impl<T: Grammar> Lexeme<T> {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Line<T: Grammar> {
-    pub start: u32,
-    pub end: u32,
+    pub start: usize,
+    pub end: usize,
     pub pieces: Vec<Lexeme<T>>,
 }
 
@@ -72,8 +72,8 @@ pub fn to_lines<T: Grammar>(root: &ResolvedNode<T::Syntax>) -> Vec<Line<T>> {
     }];
     for el in root.descendants_with_tokens() {
         let Some(tok) = el.as_token() else { continue };
-        let start: u32 = tok.text_range().start().into();
-        let end = start + tok.text().len() as u32;
+        let start = tok.text_range().start().into();
+        let end = start + tok.text().len();
         if tok.kind() == T::Syntax::newline() {
             lines.last_mut().unwrap().end = start;
             lines.push(Line {

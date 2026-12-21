@@ -79,6 +79,14 @@ impl Buffer {
         self.selection_mut().set(Cursor::new(0, new_head));
     }
 
+    pub fn multicursor(&mut self) {
+        let len = self.text.len();
+    }
+
+    pub fn above_primary(&mut self) {
+        let line_pos = self.selection().primary().anchor();
+    }
+
     pub fn delete_forwards(&mut self) {
         let rope = self.text().clone();
         self.change(|cursor| {
@@ -101,10 +109,18 @@ impl Buffer {
         self.advance(-1);
         self.selection_mut().shrink_anchors();
     }
-    
+
+    pub fn expand_left(&mut self) {
+        self.advance_head(-1);
+    }
+
     pub fn right(&mut self) {
         let len = self.text.len();
         self.selection_mut().right_saturating(len);
+    }
+
+    pub fn expand_right(&mut self) {
+        self.advance_head(1);
     }
 
     pub fn advance(&mut self, delta: isize) {

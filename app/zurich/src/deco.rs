@@ -1,11 +1,11 @@
-use text_size::TextRange;
+use std::range::Range;
 
 use crate::lexeme::Syntax;
 use crate::lexeme::{Grammar, Lexeme, Line, Mark};
 
 #[derive(Debug, PartialEq)]
 pub struct Decoration<T: Grammar> {
-    pub range: TextRange,
+    pub range: Range<usize>,
     pub mark: Mark<T::Style>,
 }
 
@@ -23,7 +23,7 @@ impl<T: Grammar> Default for Decorations<T> {
 }
 
 impl<T: Grammar> Decorations<T> {
-    pub fn add(&mut self, range: TextRange, mark: Mark<T::Style>) {
+    pub fn add(&mut self, range: Range<usize>, mark: Mark<T::Style>) {
         self.items.push(Decoration { range, mark });
     }
 
@@ -42,9 +42,9 @@ impl<T: Grammar> Decorations<T> {
         self.items.retain(|d| d.mark != mark);
     }
 
-    pub fn apply_edit(&mut self, at: u32, removed: u32, inserted: u32) {
+    pub fn apply_edit(&mut self, at: usize, removed: usize, inserted: usize) {
         let end = at + removed;
-        let map = |p: u32| {
+        let map = |p: usize| {
             if p <= at {
                 p
             } else if p >= end {
@@ -54,10 +54,13 @@ impl<T: Grammar> Decorations<T> {
             }
         };
         for d in &mut self.items {
-            let (s, e) = (map(d.range.start().into()), map(d.range.end().into()));
-            d.range = TextRange::new(s.into(), e.into());
+            d.range = Range {
+                start: map(d.range.start),
+                end: map(d.range.end),
+            };
         }
-        self.items.retain(|d| !d.range.is_empty());
+        self.items
+            .retain(|d| d.mark == Mark::Bar || !d.range.is_empty());
     }
 }
 
@@ -71,7 +74,7 @@ pub fn decorate<T: Grammar>(lines: &[Line<T>], decos: &Decorations<T>) -> Vec<Li
                 .flat_map(|p| split_piece(p, decos))
                 .collect();
             for d in decos.items.iter().filter(|d| d.range.is_empty()) {
-                let at = u32::from(d.range.start());
+                let at = d.range.start;
                 if at < line.start || at > line.end {
                     continue;
                 }
@@ -100,11 +103,11 @@ pub fn decorate<T: Grammar>(lines: &[Line<T>], decos: &Decorations<T>) -> Vec<Li
 }
 
 fn split_piece<T: Grammar>(p: &Lexeme<T>, decos: &Decorations<T>) -> Vec<Lexeme<T>> {
-    let end = p.start + p.text.len() as u32;
+    let end = p.start + p.text.len();
     let mut cuts = vec![p.start, end];
     for d in &decos.items {
-        for b in [u32::from(d.range.start()), u32::from(d.range.end())] {
-            if b > p.start && b < end && p.text.is_char_boundary((b - p.start) as usize) {
+        for b in [d.range.start, d.range.end] {
+            if b > p.start && b < end && p.text.is_char_boundary(b - p.start) {
                 cuts.push(b);
             }
         }
@@ -117,12 +120,12 @@ fn split_piece<T: Grammar>(p: &Lexeme<T>, decos: &Decorations<T>) -> Vec<Lexeme<
             let (a, b) = (w[0], w[1]);
             Lexeme {
                 kind: p.kind,
-                text: p.text[(a - p.start) as usize..(b - p.start) as usize].to_string(),
+                text: p.text[(a - p.start)..(b - p.start)].to_string(),
                 start: a,
                 marks: decos
                     .items
                     .iter()
-                    .filter(|d| u32::from(d.range.start()) <= a && b <= u32::from(d.range.end()))
+                    .filter(|d| d.range.start <= a && b <= d.range.end)
                     .map(|d| d.mark)
                     .collect(),
             }

@@ -1,13 +1,16 @@
+use std::range::Range;
+
 use ropey::Rope;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Cursor {
-    pub anchor: usize,
-    pub head: usize,
+    anchor: usize,
+    head: usize,
 }
 
 impl Cursor {
     pub fn new(anchor: usize, head: usize) -> Self {
+        assert!(anchor != head, "0-width cursor");
         Self { anchor, head }
     }
 
@@ -16,6 +19,24 @@ impl Cursor {
             text.floor_char_boundary(self.head - 1)
         } else {
             self.head
+        }
+    }
+
+    #[inline]
+    pub fn anchor(&self) -> usize {
+        self.anchor
+    }
+
+    #[inline]
+    pub fn head(&self) -> usize {
+        self.head
+    }
+
+    #[inline]
+    pub fn range(&self) -> Range<usize> {
+        Range {
+            start: self.anchor.min(self.head),
+            end: self.anchor.max(self.head),
         }
     }
 
@@ -37,7 +58,7 @@ pub struct Selection {
 impl Default for Selection {
     fn default() -> Self {
         Self {
-            cursors: vec![Cursor { head: 1, anchor: 0 }],
+            cursors: vec![Cursor::new(0,1)],
             primary_index: 0,
         }
     }
@@ -69,7 +90,7 @@ impl Selection {
 
     pub fn right_saturating(&mut self, length: usize) {
         for cursor in &mut self.cursors {
-            if cursor.head == length+1 {
+            if cursor.head == length + 1 {
                 continue;
             }
             cursor.anchor = cursor.head;

@@ -1,7 +1,6 @@
 use std::fmt::Debug;
 
-use sutra_engine::Buffer;
-use text_size::TextRange;
+use sutra_engine::{Buffer, cursor::Cursor};
 use zgui::{
     geom::{DevicePx, Point},
     prelude::*,
@@ -20,7 +19,7 @@ use crate::{
 style! { ZurichSheet =>
     ":scope {
         display: block;
-        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-family: ui-monospace, monospace;
         flex: 1 1 auto;
         align-self: stretch;
         min-width: 0;
@@ -36,21 +35,19 @@ style! { ZurichSheet =>
         min-height: 1.5em;
     }
     :scope .bar {
-        display: inline-block;
-        position: relative;
-    }
-    :scope .bar::after {
-        position: absolute;
-        height: 100%;
-        top: 0;
-        left: 0;
-        content: '';
-        width: 1.25px;
-        background-color: red;
+        padding: 0.09em 0;
+        border-left: 1px solid #4287f5;
+        margin-right: -1px;
+        animation: bar-blink 1s step-end infinite;
     }
     :scope .selection {
-        display: inline-block;
-        background-color: rgb(0, 0, 255, 0.3);
+        padding: 0.09em 0;
+        background-color: rgb(89, 150, 247, 0.3);
+    }
+    @keyframes bar-blink {
+        50% {
+            border-color: transparent;
+        }
     }
     "
 }
@@ -66,6 +63,7 @@ pub fn Zurich<T, C>(
     #[prop(into)] decos: Signal<Decorations<T>, LocalStorage>,
     #[prop(into, optional)] width: Option<String>,
     #[prop(into, optional)] height: Option<String>,
+    #[prop(into, optional)] font: Option<String>
 ) -> impl IntoView
 where
     T: Grammar + Debug,
@@ -106,6 +104,7 @@ where
             style:width = width,
             style:height = height,
             style:flex = flex,
+            style:font-family = font,
         ) {
             field(
                 class = "input",
@@ -146,7 +145,6 @@ fn line_row<T: Grammar + Debug>(
     input_ref: NodeRef,
 ) -> impl IntoView {
     let line_ref = NodeRef::new();
-    let start = line.start as usize;
     view! {
         box(
             class = "line",
@@ -156,7 +154,7 @@ fn line_row<T: Grammar + Debug>(
                 let s = line_ref.scale();
                 let p = Point::new(DevicePx(cx.position.x.0 * s), DevicePx(cx.position.y.0 * s));
                 let offset = line_ref.text_position_at(p).map_or(0, |t| t.offset);
-                let pos = start + offset;
+                let pos = line.start + offset;
                 model.buf.update(|buf| {
                     handle_mousedown::<T>(buf, pos);
                 });
@@ -179,7 +177,7 @@ fn line_row<T: Grammar + Debug>(
     }
 }
 
-fn row_key<T: Grammar>(line: &Line<T>) -> (u32, Vec<(String, String)>) {
+fn row_key<T: Grammar>(line: &Line<T>) -> (usize, Vec<(String, String)>) {
     (
         line.start,
         line.pieces
@@ -193,12 +191,11 @@ pub fn visible_decorations<T: Grammar>(buffer: &Buffer) -> Decorations<T> {
     let sel = buffer.selection();
     let mut all = Decorations::default();
     for cursor in sel.cursors() {
-        let block = (cursor.block(buffer.text()) as u32).into();
-        let anchor = (cursor.anchor as u32).into();
-        if anchor == block {
-            all.add(TextRange::new(block, block), Mark::Bar);
+        let block = cursor.block(buffer.text());
+        if cursor.anchor() == block {
+            all.add((block..block).into(), Mark::Bar);
         } else {
-            all.add(TextRange::new(anchor, block), Mark::Selection);
+            all.add(Cursor::new(cursor.anchor(), block).range(), Mark::Selection);
         }
     }
     all

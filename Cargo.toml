@@ -46,7 +46,6 @@ notify = "9"
 reactive_stores = "0.4"
 ropey = { version = "2.0.0-beta.1", features = ["metric_lines_unicode"] }
 strum = { version = "0.28", features = ["derive"] }
-text-size = "1.1"
 thiserror = "2"
 tokio = { version = "1", features = ["full"] }
 typst = "0.15"
@@ -77,3 +76,4 @@ missing_panics_doc = "allow"
 must_use_candidate = "allow"
 pedantic = { level = "warn", priority = -1 }
 return_self_not_must_use = "allow"
+too_many_arguments = "allow"
