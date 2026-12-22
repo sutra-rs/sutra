@@ -8,7 +8,6 @@ use tower::util::error::optional::None;
 
 use crate::db;
 
-
 #[derive(Debug, toasty::Embed)]
 enum UserType {
     Admin,
@@ -32,26 +31,29 @@ pub struct User {
 impl User {
     //unsure if this should be in mod.rs
     // #[axum::debug_handler]
-    pub async fn get_pass_hash(plain_pass: String) -> String {
-        let argon2 = argon2::Default();
-        return argon2.hash_password(password)?.to_string();
+    pub async fn get_pass_hash(plain_pass: String) -> anyhow::Result<String> {
+        let argon2 = Argon2::default();
+        return Ok(argon2.hash_password(plain_pass.as_bytes())?.to_string());
     }
 
-    pub async fn verify_pass(plain_pass: String) -> Result<Bool, Err> {
-        let parsed_hash = PasswordHash::new(&password_hash)?;
-        return Ok(Argon2::default().verify_password(password, &parsed_hash).is_ok());
+    pub async fn verify_pass(plain_pass: String) -> anyhow::Result<bool> {
+        let parsed_hash = PasswordHash::new(&plain_pass)?;
+        return Ok(Argon2::default()
+            .verify_password(plain_pass.as_bytes(), &parsed_hash)
+            .is_ok());
     }
 
     pub async fn create_normie_user(
         db: &mut toasty::Db,
         name: String,
         email: String,
-        hashed_pass: String,
+        pass: String,
     ) -> Result<User, Error> {
         let new_user = toasty::create!(User {
             name,
             user_type: UserType::Normie,
-            email
+            email,
+            pass,
         })
         .exec(db)
         .await?;
@@ -65,7 +67,7 @@ impl User {
 
 pub async fn start_db() -> toasty::Result<Db, Error> {
     //idk if toasty::Error was the play here
-    let mut db = toasty::Db::builder()
+    let db = toasty::Db::builder()
         .models(toasty::models!(crate::*)) // Registers all models in your crate
         .connect("sqlite://database.db") // URL scheme selects the driver
         .await?;

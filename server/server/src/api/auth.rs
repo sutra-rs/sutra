@@ -51,7 +51,7 @@ pub async fn get_user_signup_cred(
         &EncodingKey::from_secret(jwt_secret.as_ref()).unwrap(),
     );
     let hashed_pass = User::get_pass_hash(body.pass);
-    User::create_normie_user(&mut state.db, body.name, body.email, hashed_pass.unwrap)
+    User::create_normie_user(&mut state.db, body.name, body.email, hashed_pass.await.unwrap())
         .await
         .unwrap();
     Json(LoginResponse {
@@ -61,7 +61,7 @@ pub async fn get_user_signup_cred(
 
 #[axum::debug_handler]
 pub async fn get_user_login_cred(
-    State(mut state): State<AppState>,
+    // State(state): State<AppState>,
     Json(body): Json<LoginRequest>,
 ) -> Json<LoginResponse> {
     let jwt_secret = env::var("JWT_SECRET").unwrap();
@@ -78,16 +78,4 @@ pub async fn get_user_login_cred(
     })
 }
 
-#[axum::debug_handler]
-pub async fn get_user_login_cred(Json(body): Json<LoginRequest>) -> Json<LoginResponse> {
-    let jwt_secret = env::var("JWT_SECRET").unwrap();
-    let claim = Claim { sub: body.name };
-    let token = encode(
-        &Header::default(),
-        &claim,
-        &EncodingKey::from_secret(jwt_secret.as_ref()).unwrap(),
-    );
-    Json(LoginResponse {
-        secret: token.unwrap(),
-    })
-}
+
