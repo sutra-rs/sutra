@@ -1,8 +1,13 @@
+use argon2::{
+    Argon2,
+    password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash},
+};
 use toasty::Db;
 use toasty::{self, Error};
 use tower::util::error::optional::None;
 
 use crate::db;
+
 
 #[derive(Debug, toasty::Embed)]
 enum UserType {
@@ -18,16 +23,30 @@ pub struct User {
 
     name: String,
     user_type: UserType,
+    pass: String,
 
     #[unique]
     email: String,
 }
 
 impl User {
+    //unsure if this should be in mod.rs
+    // #[axum::debug_handler]
+    pub async fn get_pass_hash(plain_pass: String) -> String {
+        let argon2 = argon2::Default();
+        return argon2.hash_password(password)?.to_string();
+    }
+
+    pub async fn verify_pass(plain_pass: String) -> Result<Bool, Err> {
+        let parsed_hash = PasswordHash::new(&password_hash)?;
+        return Ok(Argon2::default().verify_password(password, &parsed_hash).is_ok());
+    }
+
     pub async fn create_normie_user(
         db: &mut toasty::Db,
         name: String,
         email: String,
+        hashed_pass: String,
     ) -> Result<User, Error> {
         let new_user = toasty::create!(User {
             name,

@@ -24,7 +24,7 @@ async fn main() {
     let state = AppState { db };
 
     let app = Router::new()
-        .route("/login", post(get_user_signup_cred))
+        .route("/login", post(get_user_login_cred))
         .route("/signup", post(get_user_signup_cred))
         .with_state(state);
 

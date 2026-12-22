@@ -13,3 +13,4 @@ serde.workspace = true
 serde_json.workspace = true
 jsonwebtoken.workspace = true
 toasty.workspace = true
+argon2.workspace = true
