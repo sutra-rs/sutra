@@ -53,7 +53,7 @@ pub fn Document(doc: Document) -> impl IntoView {
     let _compiled = watch_signal(out_rx);
 
     AnyView::new(view! {
-        Zurich(model, context, cmds, keymap, decos, font="JetBrains Mono")
+        Zurich(model, context, cmds, keymap, decos, font="JetBrains Mono, ui-monospace, monospace")
     })
 }
 

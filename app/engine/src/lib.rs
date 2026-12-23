@@ -4,10 +4,12 @@ use std::fmt::Display;
 
 use ropey::{LineType, Rope, RopeSlice, iter::Lines};
 
-use crate::cursor::{Cursor, Selection};
+mod cursor;
+mod selection;
+mod text;
 
-pub mod cursor;
-pub mod text;
+pub use cursor::Cursor;
+pub use selection::Selection;
 
 pub extern crate ropey;
 
