@@ -140,9 +140,8 @@ impl Buffer {
 
     pub fn apply(&mut self, tx: &Transaction) {
         tx.changes.apply(&mut self.text);
-        if let Some(selection) = &tx.selection {
-            self.selection = selection.clone();
-        }
+        let ro_txt = self.text().clone();
+        self.selection_mut().move_to(&tx.blocks, &ro_txt);
         self.rev += 1;
     }
 
@@ -207,25 +206,33 @@ impl Changes {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Transaction {
     changes: Changes,
-    selection: Option<Selection>,
+    blocks: Vec<usize>,
 }
 
 impl Transaction {
     pub fn change(doc: &Rope, changes: impl Iterator<Item = Change>) -> Self {
         let len = doc.len();
         let mut ops = Vec::new();
-        let mut pos = 0;
+        let mut pos = 0; // old pos
+        let mut out = 0; // new pos
+        let mut blocks = vec![];
         for (from, to, replacement) in changes {
+            // if the change starts after the current position, we keep that offset
             if from > pos {
+                out += from - pos;
                 ops.push(Operation::Keep(from - pos));
             }
+            // if the change has length > 0, we we delete what changes
             if to > from {
                 ops.push(Operation::Delete(to - from));
             }
+            // we insert the change
             if let Some(s) = replacement {
+                out += s.len();
                 ops.push(Operation::Insert(s));
             }
             pos = to;
+            blocks.push(out);
         }
         if pos < len {
             ops.push(Operation::Keep(len - pos));
@@ -233,7 +240,7 @@ impl Transaction {
 
         Transaction {
             changes: Changes { ops },
-            selection: None,
+            blocks,
         }
     }
 }
