@@ -1,6 +1,6 @@
 use ropey::Rope;
 
-use crate::{Cursor, text::step};
+use crate::{Cursor, text::Pos};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Selection {
@@ -44,7 +44,7 @@ impl Selection {
 
     pub fn move_by(&mut self, delta: isize, extend: bool, text: &Rope) {
         for cursor in &mut self.cursors {
-            let block = step(text, cursor.block(text), delta);
+            let block = cursor.block(text).step(text, delta);
             *cursor = if extend {
                 cursor.extend_to(block, text)
             } else {

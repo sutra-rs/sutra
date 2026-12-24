@@ -19,27 +19,12 @@ impl<T: Context> Commands<T> {
 impl<T: Context> Default for Commands<T> {
     fn default() -> Self {
         commands! {
-            "newline" => |_, buf| {
-                buf.break_line();
-            };
-            "left" => |_, buf| {
-                buf.left();
-            };
-            "expand_left" => |_, buf| {
-                buf.expand_left();
-            };
-            "right" => |_, buf| {
-                buf.right();
-            };
-            "expand_right" => |_, buf| {
-                buf.expand_right();
-            };
-            "select_all" => |_, buf| {
-                buf.select_all();
-            };
-            "multicursor" => |_, buf| {
-                buf.multicursor();
-            }
+            "newline" => |_, buf| buf.break_line();
+            "left" => |_, buf| buf.move_selection(-1, false);
+            "expand_left" => |_, buf|  buf.move_selection(-1, true);
+            "right" => |_, buf|  buf.move_selection(1, false);
+            "expand_right" => |_, buf| buf.move_selection(1, true);
+            "select_all" => |_, buf| buf.select_all();
         }
     }
 }

@@ -1,5 +1,3 @@
-#![feature(integer_cast_extras)]
-
 use std::fmt::Display;
 
 use ropey::{LineType, Rope, RopeSlice, iter::Lines};
@@ -10,6 +8,8 @@ mod text;
 
 pub use cursor::Cursor;
 pub use selection::Selection;
+
+use crate::text::Pos;
 
 pub extern crate ropey;
 
@@ -67,7 +67,6 @@ impl Buffer {
         T: ToString + ?Sized,
     {
         let string = text.to_string();
-        let size = string.len().saturating_cast_signed();
         let rope = self.text.clone();
         self.change(|cursor| {
             let at = cursor.block(&rope);
@@ -80,23 +79,21 @@ impl Buffer {
         self.selection_mut().set(Cursor::new(0, new_head));
     }
 
-    pub fn multicursor(&mut self) {
-        let len = self.text.len();
-    }
-
-    pub fn above_primary(&mut self) {
-        let line_pos = self.selection().primary().anchor();
-    }
-
     pub fn delete_forwards(&mut self) {
         let rope = self.text().clone();
         self.change(|cursor| {
             let at = cursor.block(&rope);
-            (at, at + 1, None)
+            (at, at.next(&rope), None)
         });
     }
 
-    
+    pub fn delete_backwards(&mut self) {
+        let rope = self.text().clone();
+        self.change(|cursor| {
+            let at = cursor.block(&rope);
+            (at.prev(&rope), at, None)
+        });
+    }
 
     pub fn break_line(&mut self) {
         self.append("\n");
@@ -155,6 +152,11 @@ impl Buffer {
 
     pub fn mk_change(&self, map: impl Fn(&Cursor) -> Change) -> Transaction {
         Transaction::change(&self.text, self.selection.cursors().iter().map(map))
+    }
+
+    pub fn move_selection(&mut self, delta: isize, extend: bool) {
+        let text = self.text().clone();
+        self.selection_mut().move_by(delta, extend, &text);
     }
 }
 

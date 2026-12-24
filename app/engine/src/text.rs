@@ -1,6 +1,26 @@
 use ropey::Rope;
 use unicode_segmentation::{GraphemeCursor, GraphemeIncomplete};
 
+pub trait Pos {
+    fn step(&self, text: &Rope, delta: isize) -> usize;
+    fn next(&self, text: &Rope) -> usize;
+    fn prev(&self, text: &Rope) -> usize;
+}
+
+impl Pos for usize {
+    fn next(&self, text: &Rope) -> usize {
+        next(text, *self)
+    }
+
+    fn prev(&self, text: &Rope) -> usize {
+        prev(text, *self)
+    }
+
+    fn step(&self, text: &Rope, delta: isize) -> usize {
+        step(text, *self, delta)
+    }
+}
+
 pub fn step(text: &Rope, mut pos: usize, delta: isize) -> usize {
     for _ in 0..delta.unsigned_abs() {
         let new = if delta > 0 {
