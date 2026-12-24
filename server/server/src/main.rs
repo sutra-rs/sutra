@@ -20,7 +20,7 @@ pub struct AppState {
 #[tokio::main]
 async fn main() {
     dotenvy::dotenv().ok();
-    let mut db = db::start_db().await.expect("couldnt connect to the db");
+    let db = db::start_db().await.expect("couldnt connect to the db");
     let state = AppState { db };
 
     let app = Router::new()

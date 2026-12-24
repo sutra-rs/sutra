@@ -9,8 +9,9 @@ use jsonwebtoken::{
 };
 use serde::{Deserialize, Serialize};
 use std::env;
+use time::{UtcDateTime, macros::format_description};
 
-use crate::{AppState, db::User};
+use crate::{AppState, db::{User, update_login_time}};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Claim {
@@ -51,9 +52,18 @@ pub async fn get_user_signup_cred(
         &EncodingKey::from_secret(jwt_secret.as_ref()).unwrap(),
     );
     let hashed_pass = User::get_pass_hash(body.pass);
-    User::create_normie_user(&mut state.db, body.name, body.email, hashed_pass.await.unwrap())
-        .await
-        .unwrap();
+    let now = time::UtcDateTime::now();
+    let format = format_description!("[month]-[day]-[year] | [hour]:[minute]");
+    let now_string: String = now.format(&format).unwrap();
+    User::create_normie_user(
+        &mut state.db,
+        body.name,
+        body.email,
+        hashed_pass.await.unwrap(),
+        now_string,
+    )
+    .await
+    .unwrap();
     Json(LoginResponse {
         secret: token.unwrap(),
     })
@@ -61,13 +71,24 @@ pub async fn get_user_signup_cred(
 
 #[axum::debug_handler]
 pub async fn get_user_login_cred(
-    // State(state): State<AppState>,
+    State(mut state): State<AppState>,
     Json(body): Json<LoginRequest>,
 ) -> Json<LoginResponse> {
+    println!("login req: {}, {}\n", body.name.clone(), body.pass.clone());
     let jwt_secret = env::var("JWT_SECRET").unwrap();
     let claim = Claim {
         sub: body.name.clone(),
     };
+    if User::verify_pass(body.pass).await.unwrap() {
+        let now = time::UtcDateTime::now();
+        let format = format_description!("[month]-[day]-[year] | [hour]:[minute]");
+        let now_string: String = now.format(&format).unwrap();
+        let target = User::filter_by_email("alice@example.com")
+            .get(&mut state.db)
+            .await;
+        update_login_time(&mut state.db, &mut target.unwrap(), now_string).await.unwrap();
+    }
+    
     let token = encode(
         &Header::default(),
         &claim,
@@ -77,5 +98,3 @@ pub async fn get_user_login_cred(
         secret: token.unwrap(),
     })
 }
-
-

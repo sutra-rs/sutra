@@ -15,3 +15,4 @@ jsonwebtoken.workspace = true
 toasty.workspace = true
 argon2.workspace = true
 anyhow.workspace = true
+time.workspace = true

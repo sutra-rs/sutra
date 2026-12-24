@@ -1,3 +1,4 @@
+use crate::db;
 use argon2::{
     Argon2,
     password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash},
@@ -5,8 +6,6 @@ use argon2::{
 use toasty::Db;
 use toasty::{self, Error};
 use tower::util::error::optional::None;
-
-use crate::db;
 
 #[derive(Debug, toasty::Embed)]
 enum UserType {
@@ -23,6 +22,7 @@ pub struct User {
     name: String,
     user_type: UserType,
     pass: String,
+    last_login: String,
 
     #[unique]
     email: String,
@@ -36,6 +36,7 @@ impl User {
         return Ok(argon2.hash_password(plain_pass.as_bytes())?.to_string());
     }
 
+    //TODO: need to actually use this somehwere lol
     pub async fn verify_pass(plain_pass: String) -> anyhow::Result<bool> {
         let parsed_hash = PasswordHash::new(&plain_pass)?;
         return Ok(Argon2::default()
@@ -48,12 +49,14 @@ impl User {
         name: String,
         email: String,
         pass: String,
+        last_login: String,
     ) -> Result<User, Error> {
         let new_user = toasty::create!(User {
             name,
             user_type: UserType::Normie,
             email,
             pass,
+            last_login,
         })
         .exec(db)
         .await?;
@@ -73,6 +76,25 @@ pub async fn start_db() -> toasty::Result<Db, Error> {
         .await?;
     // 2. Sync your Rust structs with the database tables (useful for setup/dev)
     // db.reset_db().await?;
-    // db.push_schema().await?;
+    db.push_schema().await?;
     Ok(db)
+}
+
+//maybe should return db in Result...
+pub async fn update_login_time(
+    db: &mut Db,
+    target: &mut User,
+    new_login: String,
+) -> toasty::Result<(), Error> {
+    println!(
+        "Updating {}'s login time to {}",
+        target.name,
+        new_login.clone()
+    );
+    toasty::update!(target {
+        last_login: new_login
+    })
+    .exec(db)
+    .await?;
+    Ok(())
 }
