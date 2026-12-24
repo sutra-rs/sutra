@@ -1,5 +1,6 @@
-use crate::Cursor;
+use ropey::Rope;
 
+use crate::{Cursor, text::step};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Selection {
@@ -10,7 +11,7 @@ pub struct Selection {
 impl Default for Selection {
     fn default() -> Self {
         Self {
-            cursors: vec![Cursor::new(0,1)],
+            cursors: vec![Cursor::new(0, 1)],
             primary_index: 0,
         }
     }
@@ -26,87 +27,29 @@ impl Selection {
         self.primary_index = self.cursors.len() - 1;
     }
 
-    pub fn advance(&mut self, delta: isize) {
-        for cursor in &mut self.cursors {
-            cursor.anchor = cursor.anchor.saturating_add_signed(delta);
-            cursor.head = cursor.head.saturating_add_signed(delta);
-        }
-    }
-
-    pub fn right(&mut self) {
-        for cursor in &mut self.cursors {
-            cursor.anchor = cursor.head;
-            cursor.head += 1;
-        }
-    }
-
-    pub fn right_saturating(&mut self, length: usize) {
-        for cursor in &mut self.cursors {
-            if cursor.head == length + 1 {
-                continue;
-            }
-            cursor.anchor = cursor.head;
-            cursor.head += 1;
-        }
-    }
-
-    pub fn advance_saturating(&mut self, delta: isize, length: usize) {
-        for cursor in &mut self.cursors {
-            cursor.anchor = cursor.anchor.saturating_add_signed(delta).min(length);
-            cursor.head = cursor.head.saturating_add_signed(delta).min(length);
-        }
-    }
-
-    pub fn advance_head(&mut self, delta: isize) {
-        for cursor in &mut self.cursors {
-            cursor.head = cursor.head.saturating_add_signed(delta);
-        }
-    }
-
-    pub fn advance_head_saturating(&mut self, delta: isize, length: usize) {
-        for cursor in &mut self.cursors {
-            cursor.head = cursor.head.saturating_add_signed(delta).min(length);
-        }
-    }
-
     pub fn set(&mut self, cursor: Cursor) {
         self.cursors.clear();
         self.add(cursor);
     }
 
     pub fn collapse(&mut self) {
-        self.cursors.drain(0..self.cursors.len() - 1);
+        self.cursors.swap(0, self.primary_index);
+        self.cursors.truncate(1);
         self.primary_index = 0;
-    }
-
-    pub fn normalize(&mut self) {
-        for cursor in &mut self.cursors {
-            if cursor.head == cursor.anchor {
-                cursor.head += 1;
-            }
-        }
-    }
-
-    pub fn shrink_heads(&mut self) {
-        for cursor in &mut self.cursors {
-            cursor.shrink_head();
-        }
-    }
-
-    pub fn shrink_anchors(&mut self) {
-        for cursor in &mut self.cursors {
-            cursor.shrink_anchor();
-        }
     }
 
     pub fn cursors(&self) -> &[Cursor] {
         &self.cursors
     }
 
-    pub fn lines(&self) -> Vec<usize> {
-        self.cursors()
-            .iter()
-            .flat_map(|c| [c.anchor, c.head])
-            .collect::<Vec<usize>>()
+    pub fn move_by(&mut self, delta: isize, extend: bool, text: &Rope) {
+        for cursor in &mut self.cursors {
+            let block = step(text, cursor.block(text), delta);
+            *cursor = if extend {
+                cursor.extend_to(block, text)
+            } else {
+                Cursor::point(block, text)
+            };
+        }
     }
 }

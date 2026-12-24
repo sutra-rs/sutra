@@ -6296,6 +6296,7 @@ version = "0.1.0"
 dependencies = [
  "ropey",
  "strum 0.28.0",
+ "unicode-segmentation",
 ]
 
 [[package]]

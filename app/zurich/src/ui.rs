@@ -1,6 +1,6 @@
 use std::fmt::Debug;
 
-use sutra_engine::{Buffer, cursor::Cursor};
+use sutra_engine::{Buffer, Cursor};
 use zgui::{
     geom::{DevicePx, Point},
     prelude::*,
@@ -63,7 +63,7 @@ pub fn Zurich<T, C>(
     #[prop(into)] decos: Signal<Decorations<T>, LocalStorage>,
     #[prop(into, optional)] width: Option<String>,
     #[prop(into, optional)] height: Option<String>,
-    #[prop(into, optional)] font: Option<String>
+    #[prop(into, optional)] font: Option<String>,
 ) -> impl IntoView
 where
     T: Grammar + Debug,

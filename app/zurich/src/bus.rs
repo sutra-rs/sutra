@@ -1,4 +1,4 @@
-use sutra_engine::{Buffer, cursor::Cursor, ropey::Rope};
+use sutra_engine::{Buffer, Cursor, ropey::Rope};
 use zgui::{
     prelude::*,
     view::events::{Input, KeyDown},

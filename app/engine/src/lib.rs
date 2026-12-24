@@ -73,7 +73,6 @@ impl Buffer {
             let at = cursor.block(&rope);
             (at, at, Some(string.clone()))
         });
-        self.selection_mut().advance(size);
     }
 
     pub fn select_all(&mut self) {
@@ -97,43 +96,7 @@ impl Buffer {
         });
     }
 
-    pub fn delete_backwards(&mut self) {
-        let rope = self.text().clone();
-        self.change(|cursor| {
-            let at = cursor.block(&rope);
-            (at.saturating_sub(1), at, None)
-        });
-        // todo remove
-        self.selection_mut().advance(-1);
-    }
-
-    pub fn left(&mut self) {
-        self.advance(-1);
-        self.selection_mut().shrink_anchors();
-    }
-
-    pub fn expand_left(&mut self) {
-        self.advance_head(-1);
-    }
-
-    pub fn right(&mut self) {
-        let len = self.text.len();
-        self.selection_mut().right_saturating(len);
-    }
-
-    pub fn expand_right(&mut self) {
-        self.advance_head(1);
-    }
-
-    pub fn advance(&mut self, delta: isize) {
-        let len = self.text.len();
-        self.selection_mut().advance_saturating(delta, len);
-    }
-
-    pub fn advance_head(&mut self, delta: isize) {
-        let len = self.text.len();
-        self.selection_mut().advance_head_saturating(delta, len);
-    }
+    
 
     pub fn break_line(&mut self) {
         self.append("\n");

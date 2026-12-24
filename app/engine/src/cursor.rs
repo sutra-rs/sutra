@@ -2,6 +2,8 @@ use std::range::Range;
 
 use ropey::Rope;
 
+use crate::text::{next, prev};
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Cursor {
     anchor: usize,
@@ -14,12 +16,29 @@ impl Cursor {
         Self { anchor, head }
     }
 
+    pub fn point(block: usize, text: &Rope) -> Self {
+        Self::new(block, head_after(text, block))
+    }
+
     pub fn block(&self, text: &Rope) -> usize {
         if self.head > self.anchor {
-            text.floor_char_boundary(self.head - 1)
+            if self.head > text.len() {
+                text.len()
+            } else {
+                prev(text, self.head)
+            }
         } else {
             self.head
         }
+    }
+
+    pub fn extend_to(&self, block: usize, text: &Rope) -> Self {
+        let head = if block >= self.anchor {
+            head_after(text, block)
+        } else {
+            block
+        };
+        Self::new(self.anchor, head)
     }
 
     #[inline]
@@ -38,5 +57,13 @@ impl Cursor {
             start: self.anchor.min(self.head),
             end: self.anchor.max(self.head),
         }
+    }
+}
+
+fn head_after(text: &Rope, block: usize) -> usize {
+    if block >= text.len() {
+        text.len() + 1
+    } else {
+        next(text, block)
     }
 }
