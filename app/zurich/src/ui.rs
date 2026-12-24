@@ -35,8 +35,8 @@ style! { ZurichSheet =>
         min-height: 1.5em;
     }
     :scope .bar {
-        padding: 0.09em 0;
-        border-left: 1px solid #4287f5;
+        padding: 0.09em 1px 0.09em 0;
+        background-color: #4287f5;
         margin-right: -1px;
         animation: bar-blink 1s step-end infinite;
     }
@@ -46,7 +46,7 @@ style! { ZurichSheet =>
     }
     @keyframes bar-blink {
         50% {
-            border-color: transparent;
+            background-color: transparent;
         }
     }
     "
