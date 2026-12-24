@@ -60,9 +60,9 @@ typst-assets = "0.15"
 typst-layout = "0.15"
 rapidhash = "4.5"
 serde_with = { version = "3.25", features = ["macros"] }
-smallvec = "1.16"
+smallvec = "2.0"
 toml = "1.2.3+spec-1.1.0"
-unicode-segmentation = "1.13"
+unicode-segmentation = "1.14"
 typst-render = "0.15"
 walkdir = "3.1"
 zgui = { git = "https://github.com/sutra-rs/zgui", features = ["tokio"] }
@@ -75,6 +75,7 @@ sutra-typst = { path = "app/typst" }
 sutra-syntax = { path = "app/syntax" }
 sutra-ui = { path = "app/ui" }
 sutra-zurich = { path = "app/zurich" }
+sutra-input = { path = "app/input" }
 
 [workspace.lints.clippy]
 cast_possible_truncation = "allow"

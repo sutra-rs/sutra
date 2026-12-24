@@ -5,14 +5,14 @@ use zgui::{
     geom::{DevicePx, Point},
     prelude::*,
     reactive::RenderEffect,
+    vocab::EditCause,
 };
 
 use crate::{
     Model,
-    bus::{handle_input, handle_keydown, handle_mousedown},
-    cmd::Commands,
+    bus::{Event, Flow},
+    chords::Chord,
     deco::{Decorations, decorate},
-    keymap::{Chord, Context, Keymap},
     lexeme::{Grammar, Line, Mark, to_lines},
 };
 
@@ -55,11 +55,8 @@ style! { ZurichSheet =>
 const BUF_STR: &str = "  ";
 
 #[component]
-pub fn Zurich<T, C>(
+pub fn Zurich<T>(
     model: Model<T>,
-    cmds: Commands<C>,
-    #[prop(into)] keymap: RwSignal<Keymap>,
-    #[prop(into)] context: RwSignal<C>,
     #[prop(into)] decos: Signal<Decorations<T>, LocalStorage>,
     #[prop(into, optional)] width: Option<String>,
     #[prop(into, optional)] height: Option<String>,
@@ -67,14 +64,11 @@ pub fn Zurich<T, C>(
 ) -> impl IntoView
 where
     T: Grammar + Debug,
-    C: Context + 'static,
 {
     install_stylesheet(ZurichSheet::CLASS, ZurichSheet::CSS);
     let flex = (width.is_some() || height.is_some()).then(|| "0 0 auto".to_owned());
     let lines_ref = NodeRef::new();
     let input_ref = NodeRef::new();
-    let pending = RwSignal::new(Vec::<Chord>::new());
-
     let reset_field = move || {
         input_ref.set_value(BUF_STR);
         input_ref.set_selection(1..1);
@@ -110,19 +104,33 @@ where
                 class = "input",
                 node_ref = input_ref,
                 on:input = move |cx| {
-                    model.buf.update(|buf| {
-                        handle_input(buf, cx);
-                    });
+                    cx.prevent_default();
+                    let Some(edit) = (**cx).kind.edit() else {
+                        return;
+                    };
+                    let text = &cx.value[edit.change.inserted.clone()];
+                    let event = match edit.cause {
+                        EditCause::Insert(_) if edit.composing => Event::Compose(text),
+                        EditCause::Insert(_) => Event::Text(text),
+                        EditCause::Delete(kind) => Event::Delete(kind),
+                        _ => return reset_field(),
+                    };
+                    model.dispatch(event);
                     reset_field();
                 },
                 on:key_down = move |cx| {
-                    model.buf.update(|buf| {
-                        pending.update(|pending| {
-                            context.with_untracked(|context| {
-                                handle_keydown(buf, keymap, &cmds, context, pending, cx);
-                            });
-                        });
-                    });
+                    if cx.key.is_modifier() {
+                        return;
+                    }
+                    let chord = Chord {
+                        code: cx.key_without_modifiers.clone(),
+                        modifiers: cx.modifiers.held(),
+                    };
+                    let event = Event::Key(&chord);
+                    let flow = model.handle(event);
+                    if matches!(flow, Flow::Consume) {
+                        cx.prevent_default();
+                    }
                 },
             )
             box(
@@ -155,9 +163,8 @@ fn line_row<T: Grammar + Debug>(
                 let p = Point::new(DevicePx(cx.position.x.0 * s), DevicePx(cx.position.y.0 * s));
                 let offset = line_ref.text_position_at(p).map_or(0, |t| t.offset);
                 let pos = line.start + offset;
-                model.buf.update(|buf| {
-                    handle_mousedown::<T>(buf, pos);
-                });
+                let event = Event::Press { at: pos };
+                model.dispatch(event);
             }
         ) {
             {

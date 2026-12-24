@@ -62,7 +62,7 @@ impl Buffer {
         &mut self.selection
     }
 
-    pub fn append<T>(&mut self, text: &T)
+    pub fn insert<T>(&mut self, text: &T)
     where
         T: ToString + ?Sized,
     {
@@ -96,7 +96,7 @@ impl Buffer {
     }
 
     pub fn break_line(&mut self) {
-        self.append("\n");
+        self.insert("\n");
     }
 
     pub fn index_of(&self, line: usize, col: usize) -> usize {
@@ -217,16 +217,16 @@ impl Transaction {
         let mut out = 0; // new pos
         let mut blocks = vec![];
         for (from, to, replacement) in changes {
-            // if the change starts after the current position, we keep that offset
+            // if the change starts after the current position, keep that offset
             if from > pos {
                 out += from - pos;
                 ops.push(Operation::Keep(from - pos));
             }
-            // if the change has length > 0, we we delete what changes
+            // if the change has length > 0, delete what changes
             if to > from {
                 ops.push(Operation::Delete(to - from));
             }
-            // we insert the change
+            // insert the change
             if let Some(s) = replacement {
                 out += s.len();
                 ops.push(Operation::Insert(s));

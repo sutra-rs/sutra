@@ -1,16 +1,16 @@
-use std::sync::Arc;
-
 use sutra_engine::{Buffer, Transaction, ropey::Rope};
 use zgui::prelude::*;
 
-use crate::{bus::Change, lexeme::Grammar};
+use crate::{
+    bus::{Event, Flow, InputHandler},
+    lexeme::Grammar,
+};
 
 pub use crate::lexeme::{Style, Syntax};
 
 pub mod bus;
-pub mod cmd;
+pub mod chords;
 pub mod deco;
-pub mod keymap;
 pub mod lexeme;
 pub mod ui;
 
@@ -19,7 +19,7 @@ pub extern crate toml;
 
 pub struct Model<T: Grammar> {
     pub(crate) buf: RwSignal<Buffer>,
-    pub(crate) edit_handler: StoredValue<Arc<dyn Fn(Change) + Send + Sync>>,
+    pub(crate) handler: StoredValue<Box<dyn InputHandler>, LocalStorage>,
     pub(crate) grammar: StoredValue<T, LocalStorage>,
 }
 
@@ -31,16 +31,30 @@ impl<T: Grammar> Clone for Model<T> {
 impl<T: Grammar> Copy for Model<T> {}
 
 impl<T: Grammar> Model<T> {
-    pub fn new(buf: RwSignal<Buffer>) -> Self {
+    pub fn new(buf: RwSignal<Buffer>, handler: Box<dyn InputHandler>) -> Self {
         Self {
             buf,
-            edit_handler: StoredValue::new(Arc::new(|_| {})),
+            handler: StoredValue::new_local(handler),
             grammar: StoredValue::new_local(T::default()),
         }
     }
 
-    pub fn on_change(&mut self, f: impl Fn(Change) + Send + Sync + 'static) {
-        self.edit_handler.set_value(Arc::new(f));
+    pub fn dispatch(&self, event: Event<'_>) {
+        self.buf.update(|buf| {
+            self.handler.update_value(|handler| {
+                let _ = handler.handle(event, buf);
+            });
+        });
+    }
+
+    pub fn handle(&self, event: Event<'_>) -> Flow {
+        self.buf
+            .try_update(|buf| {
+                self.handler
+                    .try_update_value(|handler| handler.handle(event, buf))
+            })
+            .flatten()
+            .unwrap_or(Flow::Pass)
     }
 
     pub fn rope(&self) -> Rope {
