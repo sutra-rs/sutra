@@ -23,6 +23,11 @@ style! { ExplorerSheet =>
         letter-spacing: 0.08em;
         color: #8a8a87;
     }"
+    ":scope .icon {
+        font-family: 'Symbols Nerd Font Mono';
+        font-size: 14px;
+        margin-right: 6px;
+    }"
     ":scope .list {
         flex: 1 1 auto;
         min-height: 0;
@@ -71,6 +76,7 @@ fn entry_row(ws: Ws, entry: Entry) -> impl IntoView {
                 }
             },
         ) {
+            text(class = "icon" ) { "\u{f15c}" }
             text(class = "dir") { {dir} }
             text(class = "name") { {shown} }
         }

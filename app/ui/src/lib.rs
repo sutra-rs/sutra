@@ -20,6 +20,7 @@ const SHEET: &str = css!(
 );
 
 static JETBRAINS_MONO: &[u8] = include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf");
+static SYMBOLS_NERD_FONT_MONO: &[u8] = include_bytes!("../assets/fonts/SymbolsNerdFont/SymbolsNerdFontMono-Regular.ttf");
 
 pub fn launch(workspace: Workspace) -> Result<(), zgui::Error> {
     let ws = Store::new(workspace);
@@ -27,6 +28,10 @@ pub fn launch(workspace: Workspace) -> Result<(), zgui::Error> {
     fonts
         .register(Arc::new(JETBRAINS_MONO), Some("JetBrains Mono"))
         .expect("couldn't register jetbrains mono");
+
+    fonts
+        .register(Arc::new(SYMBOLS_NERD_FONT_MONO), Some("Symbols Nerd Font Mono"))
+        .expect("couldn't register symbols nerd font mono");
 
     app()
         .with_title("sutra")
