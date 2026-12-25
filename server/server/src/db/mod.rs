@@ -36,9 +36,8 @@ impl User {
         return Ok(argon2.hash_password(plain_pass.as_bytes())?.to_string());
     }
 
-    //TODO: need to actually use this somehwere lol
-    pub async fn verify_pass(plain_pass: String) -> anyhow::Result<bool> {
-        let parsed_hash = PasswordHash::new(&plain_pass)?;
+    pub async fn verify_pass(user: &User, plain_pass: String) -> anyhow::Result<bool> {
+        let parsed_hash = PasswordHash::new(&user.pass)?;
         return Ok(Argon2::default()
             .verify_password(plain_pass.as_bytes(), &parsed_hash)
             .is_ok());
@@ -74,9 +73,8 @@ pub async fn start_db() -> toasty::Result<Db, Error> {
         .models(toasty::models!(crate::*)) // Registers all models in your crate
         .connect("sqlite://database.db") // URL scheme selects the driver
         .await?;
-    // 2. Sync your Rust structs with the database tables (useful for setup/dev)
     // db.reset_db().await?;
-    db.push_schema().await?;
+    // db.push_schema().await?;
     Ok(db)
 }
 
