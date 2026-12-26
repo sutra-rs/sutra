@@ -1,6 +1,5 @@
 use std::fmt::Debug;
 
-use sutra_engine::{Buffer, Cursor};
 use zgui::{
     geom::{DevicePx, Point},
     prelude::*,
@@ -11,9 +10,8 @@ use zgui::{
 use crate::{
     Model,
     bus::{Event, Flow},
-    chords::Chord,
-    deco::{Decorations, decorate},
-    lexeme::{Grammar, Line, Mark, to_lines},
+    chord::Chord,
+    deco::{Decorations, Line, layout},
 };
 
 style! { ZurichSheet =>
@@ -24,13 +22,13 @@ style! { ZurichSheet =>
         align-self: stretch;
         min-width: 0;
         min-height: 0;
-    }"
-    ":scope .input {
+    }
+    :scope .input {
         position: absolute;
         opacity: 0;
         pointer-events: none;
-    }"
-    ":scope .line {
+    }
+    :scope .line {
         white-space: pre;
         min-height: 1.5em;
     }
@@ -39,6 +37,10 @@ style! { ZurichSheet =>
         background-color: #4287f5;
         margin-right: -1px;
         animation: bar-blink 1s step-end infinite;
+    }
+    :scope .block {
+        padding: 0.09em 0;
+        background-color: rgb(89, 150, 255, 0.5);
     }
     :scope .selection {
         padding: 0.09em 0;
@@ -55,16 +57,13 @@ style! { ZurichSheet =>
 const BUF_STR: &str = "  ";
 
 #[component]
-pub fn Zurich<T>(
-    model: Model<T>,
-    #[prop(into)] decos: Signal<Decorations<T>, LocalStorage>,
+pub fn Zurich(
+    model: Model,
+    #[prop(into)] decos: Signal<Decorations, LocalStorage>,
     #[prop(into, optional)] width: Option<String>,
     #[prop(into, optional)] height: Option<String>,
     #[prop(into, optional)] font: Option<String>,
-) -> impl IntoView
-where
-    T: Grammar + Debug,
-{
+) -> impl IntoView {
     install_stylesheet(ZurichSheet::CLASS, ZurichSheet::CSS);
     let flex = (width.is_some() || height.is_some()).then(|| "0 0 auto".to_owned());
     let lines_ref = NodeRef::new();
@@ -82,13 +81,8 @@ where
     });
     let lines = move || {
         let buf = model.buf.read();
-        let mut grammar = model.grammar.write_value();
-        let parsed = grammar.parse(buf.text());
-        let lines = to_lines::<T>(&parsed);
-        let mut decorations = visible_decorations(&buf);
-        let extras = decos.read();
-        decorations.extend_clone(&extras);
-        decorate(&lines, &decorations)
+        let decos = decos.read();
+        layout(&buf, &decos)
     };
     on_cleanup_local(move || drop(init));
 
@@ -139,7 +133,7 @@ where
                     input_ref.focus();
                 },
             ) {
-                for line in lines, key = |line: &Line<T>| row_key(line) {
+                for line in lines, key = Line::clone {
                     {line_row(model, line, input_ref)}
                 }
             }
@@ -147,11 +141,7 @@ where
     }
 }
 
-fn line_row<T: Grammar + Debug>(
-    model: Model<T>,
-    line: Line<T>,
-    input_ref: NodeRef,
-) -> impl IntoView {
+fn line_row(model: Model, line: Line, input_ref: NodeRef) -> impl IntoView {
     let line_ref = NodeRef::new();
     view! {
         box(
@@ -173,7 +163,7 @@ fn line_row<T: Grammar + Debug>(
                     .into_iter()
                     .map(|piece| view! {
                         text(
-                            class = piece.class(),
+                            class = piece.class,
                         ) {
                             {piece.text}
                         }
@@ -182,28 +172,4 @@ fn line_row<T: Grammar + Debug>(
             }
         }
     }
-}
-
-fn row_key<T: Grammar>(line: &Line<T>) -> (usize, Vec<(String, String)>) {
-    (
-        line.start,
-        line.pieces
-            .iter()
-            .map(|p| (p.text.clone(), p.class()))
-            .collect(),
-    )
-}
-
-pub fn visible_decorations<T: Grammar>(buffer: &Buffer) -> Decorations<T> {
-    let sel = buffer.selection();
-    let mut all = Decorations::default();
-    for cursor in sel.cursors() {
-        let block = cursor.block(buffer.text());
-        if cursor.anchor() == block {
-            all.add((block..block).into(), Mark::Bar);
-        } else {
-            all.add(Cursor::new(cursor.anchor(), block).range(), Mark::Selection);
-        }
-    }
-    all
 }

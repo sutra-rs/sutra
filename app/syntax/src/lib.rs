@@ -8,19 +8,10 @@ use cstree::{
 };
 
 use ropey::{Rope, RopeSlice};
-use sutra_zurich::lexeme::Grammar;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Style {
     Bold,
-}
-
-impl sutra_zurich::lexeme::Style for Style {
-    fn class(&self) -> &str {
-        match self {
-            Style::Bold => "bold",
-        }
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Syntax)]
@@ -30,12 +21,6 @@ pub enum SyntaxKind {
     Newline,
     Text,
     Whitespace,
-}
-
-impl sutra_zurich::Syntax for SyntaxKind {
-    fn newline() -> Self {
-        SyntaxKind::Newline
-    }
 }
 
 #[derive(Debug)]
@@ -51,11 +36,8 @@ impl Default for BufferGrammar {
     }
 }
 
-impl Grammar for BufferGrammar {
-    type Style = Style;
-    type Syntax = SyntaxKind;
-
-    fn parse(&mut self, src: &Rope) -> ResolvedNode<Self::Syntax> {
+impl BufferGrammar {
+    pub fn parse(&mut self, src: &Rope) -> ResolvedNode<SyntaxKind> {
         let mut p = Parser {
             tokens: lex(src),
             pos: 0,

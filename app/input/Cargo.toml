@@ -15,7 +15,6 @@ zgui.workspace = true
 
 [features]
 default = []
-helix = []
 
 [lints]
 workspace = true

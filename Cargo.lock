@@ -6322,6 +6322,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "sutra-helix"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "sutra-engine",
+ "sutra-input",
+ "sutra-zurich",
+ "zgui",
+]
+
+[[package]]
 name = "sutra-input"
 version = "0.1.0"
 dependencies = [
@@ -6371,7 +6382,7 @@ dependencies = [
  "sutra-core",
  "sutra-engine",
  "sutra-files",
- "sutra-input",
+ "sutra-helix",
  "sutra-syntax",
  "sutra-typst",
  "sutra-zurich",
@@ -6393,7 +6404,6 @@ dependencies = [
  "smallvec 2.0.0",
  "sutra-engine",
  "thiserror 2.0.21",
- "toml 1.2.3+spec-1.1.0",
  "zgui",
 ]
 

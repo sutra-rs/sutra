@@ -1,151 +1,142 @@
 use std::range::Range;
 
-use crate::lexeme::Syntax;
-use crate::lexeme::{Grammar, Lexeme, Line, Mark};
+use sutra_engine::Buffer;
 
-#[derive(Debug, PartialEq)]
-pub struct Decoration<T: Grammar> {
-    pub range: Range<usize>,
-    pub mark: Mark<T::Style>,
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub(crate) struct Line {
+    pub start: usize,
+    pub end: usize,
+    pub pieces: Vec<Piece>,
 }
 
-#[derive(Debug, PartialEq)]
-pub struct Decorations<T: Grammar> {
-    items: Vec<Decoration<T>>,
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub(crate) struct Piece {
+    pub text: String,
+    pub class: String,
 }
 
-impl<T: Grammar> Default for Decorations<T> {
-    fn default() -> Self {
-        Self {
-            items: Vec::default(),
+#[derive(Debug, PartialEq, Eq, Hash, Clone)]
+pub enum Style {
+    Selection,
+    Block,
+    Bar,
+    Other(&'static str),
+}
+
+impl Style {
+    pub fn class(&self) -> &'static str {
+        match self {
+            Style::Selection => "selection",
+            Style::Bar => "bar",
+            Style::Block => "block",
+            Style::Other(c) => c,
         }
     }
 }
 
-impl<T: Grammar> Decorations<T> {
-    pub fn add(&mut self, range: Range<usize>, mark: Mark<T::Style>) {
-        self.items.push(Decoration { range, mark });
+#[derive(Debug, PartialEq, Clone)]
+pub struct Decoration {
+    pub range: Range<usize>,
+    pub style: Style,
+}
+
+#[derive(Debug, PartialEq, Clone, Default)]
+pub struct Decorations {
+    items: Vec<Decoration>,
+}
+
+impl Decorations {
+    pub fn add(&mut self, range: Range<usize>, style: Style) {
+        self.items.push(Decoration { range, style });
     }
 
-    pub fn items(&self) -> &[Decoration<T>] {
+    pub fn items(&self) -> &[Decoration] {
         &self.items
     }
 
     // todo: improve
-    pub fn extend_clone(&mut self, other: &Decorations<T>) {
+    pub fn extend_clone(&mut self, other: &Decorations) {
         for item in &other.items {
             self.items.push(item.clone());
         }
     }
 
-    pub fn clear(&mut self, mark: Mark<T::Style>) {
-        self.items.retain(|d| d.mark != mark);
-    }
-
-    pub fn apply_edit(&mut self, at: usize, removed: usize, inserted: usize) {
-        let end = at + removed;
-        let map = |p: usize| {
-            if p <= at {
-                p
-            } else if p >= end {
-                p - removed + inserted
-            } else {
-                at
-            }
-        };
-        for d in &mut self.items {
-            d.range = Range {
-                start: map(d.range.start),
-                end: map(d.range.end),
-            };
-        }
-        self.items
-            .retain(|d| d.mark == Mark::Bar || !d.range.is_empty());
+    pub fn clear(&mut self, style: &Style) {
+        self.items.retain(|d| d.style != *style);
     }
 }
 
-pub fn decorate<T: Grammar>(lines: &[Line<T>], decos: &Decorations<T>) -> Vec<Line<T>> {
-    lines
-        .iter()
-        .map(|line| {
-            let mut pieces: Vec<Lexeme<T>> = line
-                .pieces
-                .iter()
-                .flat_map(|p| split_piece(p, decos))
-                .collect();
-            for d in decos.items.iter().filter(|d| d.range.is_empty()) {
-                let at = d.range.start;
-                if at < line.start || at > line.end {
-                    continue;
-                }
-                let i = pieces.partition_point(|p| p.start < at);
-                let kind = pieces
-                    .get(i)
-                    .or(pieces.last())
-                    .map_or(T::Syntax::newline(), |p| p.kind);
-                pieces.insert(
-                    i,
-                    Lexeme {
-                        kind,
-                        text: String::new(),
-                        start: at,
-                        marks: vec![d.mark],
-                    },
-                );
+pub(crate) fn layout(buf: &Buffer, decos: &Decorations) -> Vec<Line> {
+    let mut sorted = decos.items.clone();
+    sorted.sort_by_key(|d| d.range.start);
+    let mut waiting = sorted.into_iter().peekable();
+    let mut active: Vec<Decoration> = Vec::new();
+    let mut start = 0;
+    buf.lines()
+        .map(|raw| {
+            let text = buf.trim_line(raw).to_string();
+            let end = start + text.len();
+            active.retain(|d| d.range.end > start);
+            while let Some(d) = waiting.next_if(|d| d.range.start <= end) {
+                active.push(d);
             }
-            Line {
-                start: line.start,
-                end: line.end,
-                pieces,
-            }
+            let line = Line {
+                start,
+                end,
+                pieces: split(start, &text, &active),
+            };
+            start += raw.len();
+            line
         })
         .collect()
 }
 
-fn split_piece<T: Grammar>(p: &Lexeme<T>, decos: &Decorations<T>) -> Vec<Lexeme<T>> {
-    let end = p.start + p.text.len();
-    let mut cuts = vec![p.start, end];
-    for d in &decos.items {
-        for b in [d.range.start, d.range.end] {
-            if b > p.start && b < end && p.text.is_char_boundary(b - p.start) {
-                cuts.push(b);
+fn split(start: usize, text: &str, decos: &[Decoration]) -> Vec<Piece> {
+    let end = start + text.len();
+    let mut cuts = vec![start, end];
+    for d in decos {
+        for at in [d.range.start, d.range.end] {
+            if at > start && at < end && text.is_char_boundary(at - start) {
+                cuts.push(at);
             }
         }
     }
     cuts.sort_unstable();
     cuts.dedup();
 
-    cuts.windows(2)
-        .map(|w| {
-            let (a, b) = (w[0], w[1]);
-            Lexeme {
-                kind: p.kind,
-                text: p.text[(a - p.start)..(b - p.start)].to_string(),
-                start: a,
-                marks: decos
-                    .items
-                    .iter()
-                    .filter(|d| d.range.start <= a && b <= d.range.end)
-                    .map(|d| d.mark)
-                    .collect(),
+    let mut pieces = Vec::new();
+    for (i, &from) in cuts.iter().enumerate() {
+        for d in decos {
+            if d.range.is_empty() && d.range.start == from {
+                pieces.push(Piece {
+                    text: String::new(),
+                    class: d.style.class().to_string(),
+                });
             }
-        })
-        .collect()
-}
-
-impl<T: Grammar> Clone for Decorations<T> {
-    fn clone(&self) -> Self {
-        Self {
-            items: self.items.clone(),
+        }
+        if let Some(&to) = cuts.get(i + 1) {
+            pieces.push(Piece {
+                text: text[from - start..to - start].to_string(),
+                class: classes(decos, |r| r.start <= from && to <= r.end),
+            });
         }
     }
+
+    let class = classes(decos, |r| r.start.max(start) == end && r.end > end);
+    if !class.is_empty() {
+        pieces.push(Piece {
+            text: " ".to_string(),
+            class,
+        });
+    }
+    pieces
 }
 
-impl<T: Grammar> Clone for Decoration<T> {
-    fn clone(&self) -> Self {
-        Self {
-            range: self.range,
-            mark: self.mark,
-        }
-    }
+fn classes(decos: &[Decoration], covers: impl Fn(Range<usize>) -> bool) -> String {
+    let names: Vec<_> = decos
+        .iter()
+        .filter(|d| !d.range.is_empty() && covers(d.range))
+        .map(|d| d.style.class())
+        .collect();
+    names.join(" ")
 }

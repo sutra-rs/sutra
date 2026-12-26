@@ -1,0 +1,14 @@
+[package]
+name = "sutra-helix"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+serde.workspace = true
+sutra-engine.workspace = true
+sutra-input.workspace = true
+sutra-zurich.workspace = true
+zgui.workspace = true
+
+[lints]
+workspace = true

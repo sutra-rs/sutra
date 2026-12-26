@@ -1,41 +1,28 @@
 use sutra_engine::{Buffer, Transaction, ropey::Rope};
 use zgui::prelude::*;
 
-use crate::{
-    bus::{Event, Flow, InputHandler},
-    lexeme::Grammar,
-};
-
-pub use crate::lexeme::{Style, Syntax};
+use crate::bus::{Event, Flow, InputHandler};
 
 pub mod bus;
-pub mod chords;
+pub mod chord;
 pub mod deco;
-pub mod lexeme;
-pub mod ui;
+pub mod input;
+pub mod ext;
+mod ui;
 
-pub extern crate cstree;
-pub extern crate toml;
+pub use crate::ui::ZurichProps;
 
-pub struct Model<T: Grammar> {
+#[derive(Debug, Clone, Copy)]
+pub struct Model {
     pub(crate) buf: RwSignal<Buffer>,
     pub(crate) handler: StoredValue<Box<dyn InputHandler>, LocalStorage>,
-    pub(crate) grammar: StoredValue<T, LocalStorage>,
 }
 
-impl<T: Grammar> Clone for Model<T> {
-    fn clone(&self) -> Self {
-        *self
-    }
-}
-impl<T: Grammar> Copy for Model<T> {}
-
-impl<T: Grammar> Model<T> {
+impl Model {
     pub fn new(buf: RwSignal<Buffer>, handler: Box<dyn InputHandler>) -> Self {
         Self {
             buf,
             handler: StoredValue::new_local(handler),
-            grammar: StoredValue::new_local(T::default()),
         }
     }
 

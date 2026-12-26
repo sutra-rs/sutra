@@ -13,7 +13,7 @@ sutra-files.workspace = true
 sutra-syntax.workspace = true
 sutra-typst.workspace = true
 sutra-zurich.workspace = true
-sutra-input = { workspace = true, features = ["helix"] }
+sutra-helix.workspace = true
 tokio.workspace = true
 zgui.workspace = true
 

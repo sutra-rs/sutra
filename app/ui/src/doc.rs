@@ -1,13 +1,13 @@
 use ropey::LineType;
 use sutra_core::{Document, WorkspaceStoreFields};
 use sutra_engine::Buffer;
-use sutra_input::{
-    Keyed, Mouse, Typing,
-    helix::{Helix, HelixKeymaps},
-};
-use sutra_syntax::BufferGrammar;
+use sutra_helix::{HelixKeymaps, helix};
 use sutra_typst::Shared;
-use sutra_zurich::{Model, bus::InputHandler, deco::Decorations, ui::ZurichProps};
+use sutra_zurich::{
+    Model,
+    bus::InputHandler,
+    ZurichProps
+};
 use zgui::{prelude::*, tokio::watch_signal};
 
 use crate::{
@@ -39,12 +39,10 @@ pub fn Document(doc: Document) -> impl IntoView {
         return AnyView::new(view! { "can't open this file" });
     };
     let buffer = RwSignal::new(Buffer::from_rope(initial, LineType::Unicode));
-    let handler = Keyed::new(Helix::new(HelixKeymaps::default()))
-        .or(Mouse::new())
-        .or(Typing::new())
-        .mk();
-    let model: Model<BufferGrammar> = Model::new(buffer, handler);
-    let decos = Signal::derive_local(Decorations::default);
+    let (handler, decos) = helix(buffer, HelixKeymaps::default());
+    // todo: more layers
+    let handler = handler.mk();
+    let model: Model = Model::new(buffer, handler);
     let _compiled = watch_signal(out_rx);
 
     AnyView::new(view! {
