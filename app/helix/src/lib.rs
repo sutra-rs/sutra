@@ -20,6 +20,8 @@ pub use handler::HelixHandler;
 #[serde(rename_all = "snake_case")]
 pub enum HelixCommand {
     Insert,
+    Normal,
+    Delete,
     MoveCharLeft,
     MoveCharRight,
 }

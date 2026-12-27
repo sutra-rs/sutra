@@ -30,6 +30,8 @@ impl Bindings for HelixHandler {
     fn execute(&mut self, cmd: Self::Command, buf: &mut Buffer) -> Flow {
         match cmd {
             HelixCommand::Insert => self.mode.set(HelixMode::Insert),
+            HelixCommand::Normal => self.mode.set(HelixMode::Normal),
+            HelixCommand::Delete => buf.delete(),
             HelixCommand::MoveCharLeft => buf.move_selection(-1, false),
             HelixCommand::MoveCharRight => buf.move_selection(1, false),
         }

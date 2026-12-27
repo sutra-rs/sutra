@@ -74,6 +74,10 @@ impl Buffer {
         });
     }
 
+    pub fn delete(&mut self) {
+        self.change(|cursor| (cursor.anchor(), cursor.head(), None));
+    }
+
     pub fn select_all(&mut self) {
         let new_head = self.text.len() + 1;
         self.selection_mut().set(Cursor::new(0, new_head));

@@ -22,10 +22,15 @@ impl Default for HelixKeymaps {
         Self {
             normal: keymap! {
                 I = HelixCommand::Insert;
+                D = HelixCommand::Delete;
                 ArrowLeft = HelixCommand::MoveCharLeft;
                 ArrowRight = HelixCommand::MoveCharRight;
             },
-            insert: keymap! {},
+            insert: keymap! {
+                Escape = HelixCommand::Normal;
+                ArrowLeft = HelixCommand::MoveCharLeft;
+                ArrowRight = HelixCommand::MoveCharRight;
+            },
         }
     }
 }
