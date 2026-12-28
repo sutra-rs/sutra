@@ -1,5 +1,5 @@
-use zurich_engine::{Buffer, Cursor};
 use zgui::vocab::Deletion;
+use zurich_engine::{Buffer, Cursor};
 
 use crate::bus::{Event, Flow, InputHandler};
 

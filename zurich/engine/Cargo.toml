@@ -6,6 +6,8 @@ version.workspace = true
 [dependencies]
 ropey.workspace = true
 strum.workspace = true
+regex.workspace = true
+regex-syntax.workspace = true
 regex-cursor.workspace = true
 unicode-segmentation.workspace = true
 

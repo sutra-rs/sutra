@@ -5005,8 +5005,7 @@ dependencies = [
 [[package]]
 name = "regex"
 version = "1.13.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9807af0e638c12e753aa1b4e601791bf2a8f71274023c8bbeec12fc149950857"
+source = "git+https://github.com/sutra-rs/regex#0fbc728c7eb9323afb214a5a683c0c1332742633"
 dependencies = [
  "aho-corasick",
  "memchr",
@@ -5017,8 +5016,7 @@ dependencies = [
 [[package]]
 name = "regex-automata"
 version = "0.4.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158"
+source = "git+https://github.com/sutra-rs/regex#0fbc728c7eb9323afb214a5a683c0c1332742633"
 dependencies = [
  "aho-corasick",
  "memchr",
@@ -5028,21 +5026,19 @@ dependencies = [
 [[package]]
 name = "regex-cursor"
 version = "0.1.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0497c781d2f982ae8284d2932aee6a877e58a4541daa5e8fadc18cc75c23a61d"
+source = "git+https://github.com/sutra-rs/regex-cursor?branch=ropey-2#7c3ea81924f5f1d5392ea705be00eef55797d8a9"
 dependencies = [
  "log",
  "memchr",
  "regex-automata",
  "regex-syntax",
- "ropey 1.6.1",
+ "ropey",
 ]
 
 [[package]]
 name = "regex-syntax"
 version = "0.8.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
+source = "git+https://github.com/sutra-rs/regex#0fbc728c7eb9323afb214a5a683c0c1332742633"
 
 [[package]]
 name = "renderdoc-sys"
@@ -5095,16 +5091,6 @@ name = "roman-numerals-rs"
 version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c85cd47a33a4510b1424fe796498e174c6a9cf94e606460ef022a19f3e4ff85e"
-
-[[package]]
-name = "ropey"
-version = "1.6.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "93411e420bcd1a75ddd1dc3caf18c23155eda2c090631a85af21ba19e97093b5"
-dependencies = [
- "smallvec 1.16.6",
- "str_indices",
-]
 
 [[package]]
 name = "ropey"
@@ -6300,7 +6286,7 @@ name = "sutra"
 version = "0.1.0"
 dependencies = [
  "clap",
- "ropey 2.0.0-beta.1",
+ "ropey",
  "sutra-core",
  "sutra-ui",
  "zgui",
@@ -6313,7 +6299,7 @@ dependencies = [
  "jiff 1.1.1",
  "lasso",
  "reactive_stores",
- "ropey 2.0.0-beta.1",
+ "ropey",
  "sutra-files",
  "thiserror 2.0.21",
  "zgui",
@@ -6329,7 +6315,7 @@ dependencies = [
  "imbl",
  "lasso",
  "notify",
- "ropey 2.0.0-beta.1",
+ "ropey",
  "thiserror 2.0.21",
  "tokio",
  "walkdir 3.1.1",
@@ -6340,7 +6326,7 @@ name = "sutra-syntax"
 version = "0.1.0"
 dependencies = [
  "cstree",
- "ropey 2.0.0-beta.1",
+ "ropey",
  "zurich",
  "zurich-engine",
 ]
@@ -6351,7 +6337,7 @@ version = "0.1.0"
 dependencies = [
  "comemo",
  "jiff 1.1.1",
- "ropey 2.0.0-beta.1",
+ "ropey",
  "sutra-core",
  "sutra-files",
  "thiserror 2.0.21",
@@ -6367,7 +6353,7 @@ version = "0.1.0"
 dependencies = [
  "futures",
  "jiff 1.1.1",
- "ropey 2.0.0-beta.1",
+ "ropey",
  "sutra-core",
  "sutra-files",
  "sutra-syntax",
@@ -9677,8 +9663,10 @@ dependencies = [
 name = "zurich-engine"
 version = "0.1.0"
 dependencies = [
+ "regex",
  "regex-cursor",
- "ropey 2.0.0-beta.1",
+ "regex-syntax",
+ "ropey",
  "strum 0.28.0",
  "unicode-segmentation",
 ]
@@ -9723,6 +9711,8 @@ dependencies = [
 name = "zurich-modeless"
 version = "0.1.0"
 dependencies = [
+ "regex-cursor",
+ "regex-syntax",
  "serde",
  "zgui",
  "zurich",

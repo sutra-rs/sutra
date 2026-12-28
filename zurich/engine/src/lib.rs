@@ -1,5 +1,6 @@
 use std::{fmt::Display, range::Range};
 
+use regex_cursor::{Input, RopeyCursor, engines::meta::Regex};
 use ropey::{LineType, Rope, RopeSlice, iter::Lines};
 
 mod cursor;
@@ -162,14 +163,10 @@ impl Buffer {
         self.selection_mut().move_by(delta, extend, &text);
     }
 
-    pub fn find(&self, query: &str) -> Vec<Range<usize>> {
-        if query.is_empty() {
-            return Vec::new();
-        }
-        self.text
-            .to_string()
-            .match_indices(query)
-            .map(|(at, found)| (at..at + found.len()).into())
+    pub fn find(&self, re: &Regex) -> Vec<Range<usize>> {
+        let input = Input::new(RopeyCursor::new(self.text.slice(..)));
+        re.find_iter(input)
+            .map(|m| (m.start()..m.end()).into())
             .collect()
     }
 }

@@ -8,7 +8,6 @@ use zurich::{
     ext::Extension,
 };
 use zurich_engine::Buffer;
-use zurich_helix::{HelixKeymaps, helix};
 use zurich_input::{Bindings, Keyed, keymap::Keymap};
 use zurich_modeless::{ModelessKeymap, modeless, search};
 

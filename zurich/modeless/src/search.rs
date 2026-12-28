@@ -1,5 +1,6 @@
 use std::sync::LazyLock;
 
+use regex_cursor::{engines::meta::Regex, regex_automata::util::syntax::Config};
 use zgui::{prelude::*, reactive::RenderEffect};
 use zurich::{
     Handle,
@@ -48,36 +49,74 @@ pub fn search(buf: RwSignal<Buffer>) -> Extension {
     install_stylesheet("zurich-search-match", MATCH_CSS);
     let open = RwSignal::new(false);
     let query = RwSignal::new(String::new());
+    let case_sensitive = RwSignal::new(false);
+    let regex = RwSignal::new(false);
 
-    let rev = Memo::new(move |_| buf.with(Buffer::rev));
+    let rev: Memo<u64> = Memo::new(move |_| buf.with(Buffer::rev));
+    let re = Memo::new_with_compare(
+        move |_| {
+            let syntax = Config::new()
+                .case_insensitive(!case_sensitive.get())
+                .multi_line(true)
+                .dot_matches_new_line(false)
+                .unicode(true);
+            let pattern = if regex.get() {
+                query.get()
+            } else {
+                query.with(|query| regex_syntax::escape(query))
+            };
+            Regex::builder().syntax(syntax).build(&pattern).ok()
+        },
+        |_, _| true,
+    );
+    let invalid = Signal::derive(move || re.with(Option::is_none));
     let matches = Memo::new(move |_| {
         rev.track();
         if !open.get() {
-            return Vec::new();
+            return None;
         }
-        query.with(|query| buf.with_untracked(|buf| buf.find(query)))
+        if query.with(String::is_empty) {
+            return Some(Vec::new());
+        }
+        let re = re.get()?;
+        buf.with_untracked(|buf| Some(buf.find(&re)))
     });
     let decos = Signal::derive_local(move || {
         let mut decos = Decorations::default();
         matches.with(|matches| {
+            let Some(matches) = matches else {
+                return;
+            };
             for &range in matches {
                 decos.add(range, Style::Other("search-match"));
             }
         });
         decos
     });
-    let count = Signal::derive(move || matches.with(Vec::len));
+    let count = Signal::derive(move || matches.with(|m| m.as_ref().map_or(0, Vec::len)));
 
     let handler = Keyed::new(SearchBindings { open });
-    (handler, decos, view! { Search(open, query, count) }).into()
+    (
+        handler,
+        decos,
+        view! { Search(open, query, case_sensitive, regex, count, invalid) },
+    )
+        .into()
 }
 
 #[component]
-fn Search(open: RwSignal<bool>, query: RwSignal<String>, count: Signal<usize>) -> impl IntoView {
+fn Search(
+    open: RwSignal<bool>,
+    query: RwSignal<String>,
+    case_sensitive: RwSignal<bool>,
+    regex: RwSignal<bool>,
+    count: Signal<usize>,
+    invalid: Signal<bool>,
+) -> impl IntoView {
     install_stylesheet(SearchSheet::CLASS, SearchSheet::CSS);
     view! {
         if move || open.get() {
-            {search_box(open, query, count)}
+            {search_box(open, query, case_sensitive, regex, count, invalid)}
         }
     }
 }
@@ -85,7 +124,10 @@ fn Search(open: RwSignal<bool>, query: RwSignal<String>, count: Signal<usize>) -
 fn search_box(
     open: RwSignal<bool>,
     query: RwSignal<String>,
+    case_sensitive: RwSignal<bool>,
+    regex: RwSignal<bool>,
     count: Signal<usize>,
+    invalid: Signal<bool>,
 ) -> impl IntoView {
     let editor: Handle = expect_context();
     let input_ref = NodeRef::new();
@@ -105,13 +147,14 @@ fn search_box(
     };
     let status = move || match count.get() {
         _ if query.with(String::is_empty) => "Find".to_owned(),
+        _ if invalid.get() => String::new(),
         0 => "No results".to_owned(),
         1 => "1 match".to_owned(),
         n => format!("{n} matches"),
     };
 
     view! {
-        row(class = SearchSheet::CLASS) {
+        row(class = SearchSheet::CLASS, class:invalid = move || invalid.get()) {
             field(
                 class = "query",
                 node_ref = input_ref,
@@ -125,8 +168,20 @@ fn search_box(
                 },
             )
             text(class = "muted") { {status} }
+            {toggle("Aa", case_sensitive)}
+            {toggle(".*", regex)}
             control(class = "muted", on:click = move |_| close()) { "×" }
         }
+    }
+}
+
+fn toggle(label: &'static str, value: RwSignal<bool>) -> impl IntoView {
+    view! {
+        control(
+            class = "toggle",
+            class:on = move || value.get(),
+            on:click = move |_| value.update(|v| *v = !*v),
+        ) { {label} }
     }
 }
 
@@ -137,7 +192,7 @@ style! { SearchSheet =>
         position: absolute;
         top: 12px;
         right: 12px;
-        width: 280px;
+        width: 320px;
         gap: 8px;
         padding: 6px 12px;
         background: #ffffff;
@@ -147,6 +202,7 @@ style! { SearchSheet =>
         font: 13px sans-serif;
         color: #2c2c2a;
     }
+    :scope.invalid { background: #fdecec; border-color: #e5484d; }
     :scope .query {
         flex: 1;
         min-width: 0;
@@ -154,5 +210,8 @@ style! { SearchSheet =>
         overflow: hidden;
     }
     :scope .muted { color: #8a8a87; }
+    :scope .toggle { padding: 1px 5px; border-radius: 5px; color: #8a8a87; }
+    :scope .toggle:hover { background: #f0f0ee; }
+    :scope .toggle.on { background: #e3edfd; color: #1f5fbf; }
     "
 }

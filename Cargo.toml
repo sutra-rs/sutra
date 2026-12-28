@@ -47,6 +47,7 @@ lasso = "0.7"
 notify = "9"
 reactive_stores = "0.4"
 ropey = { version = "2.0.0-beta.1", features = ["metric_lines_unicode"] }
+regex = "1.13"
 strum = { version = "0.28", features = ["derive"] }
 thiserror = "2"
 tokio = { version = "1", features = ["full"] }
@@ -56,7 +57,8 @@ typst-layout = "0.15"
 rapidhash = "4.5"
 serde_with = { version = "3.25", features = ["macros"] }
 smallvec = "2.0"
-regex-cursor = "0.1"
+regex-syntax = "0.8"
+regex-cursor = { git = "https://github.com/sutra-rs/regex-cursor", branch = "ropey-2" }
 toml = "1.2.3"
 unicode-segmentation = "1.14"
 typst-render = "0.15"
@@ -77,6 +79,11 @@ zurich-input = { path = "zurich/input" }
 zurich-helix = { path = "zurich/helix" }
 zurich-modeless = { path = "zurich/modeless" }
 zurich-ext = { path = "zurich/ext" }
+
+[patch.crates-io]
+regex = { git = "https://github.com/sutra-rs/regex" }
+regex-automata = { git = "https://github.com/sutra-rs/regex" }
+regex-syntax = { git = "https://github.com/sutra-rs/regex" }
 
 [workspace.lints.clippy]
 cast_possible_truncation = "allow"
