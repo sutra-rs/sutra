@@ -1,5 +1,5 @@
-use sutra_engine::Buffer;
-use sutra_zurich::{
+use zurich_engine::Buffer;
+use zurich::{
     bus::{Event, Flow, InputHandler},
     chord::Chord,
 };

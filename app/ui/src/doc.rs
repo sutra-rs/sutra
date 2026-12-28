@@ -1,9 +1,9 @@
 use ropey::LineType;
 use sutra_core::{Document, WorkspaceStoreFields};
-use sutra_engine::Buffer;
-use sutra_helix::{HelixKeymaps, helix};
+use zurich_engine::Buffer;
+use zurich_helix::{HelixKeymaps, helix};
 use sutra_typst::Shared;
-use sutra_zurich::{
+use zurich::{
     Model,
     bus::InputHandler,
     ZurichProps

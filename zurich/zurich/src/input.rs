@@ -1,4 +1,4 @@
-use sutra_engine::{Buffer, Cursor};
+use zurich_engine::{Buffer, Cursor};
 use zgui::vocab::Deletion;
 
 use crate::bus::{Event, Flow, InputHandler};

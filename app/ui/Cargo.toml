@@ -8,12 +8,12 @@ futures.workspace = true
 jiff.workspace = true
 ropey.workspace = true
 sutra-core.workspace = true
-sutra-engine.workspace = true
+zurich-engine.workspace = true
 sutra-files.workspace = true
 sutra-syntax.workspace = true
 sutra-typst.workspace = true
-sutra-zurich.workspace = true
-sutra-helix.workspace = true
+zurich.workspace = true
+zurich-helix.workspace = true
 tokio.workspace = true
 zgui.workspace = true
 

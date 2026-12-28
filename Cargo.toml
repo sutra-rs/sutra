@@ -1,6 +1,6 @@
 [workspace]
 default-members = ["app/sutra", "server/server"]
-members = ["app/*", "server/*"]
+members = ["app/*", "server/*", "zurich/*"]
 resolver = "3"
 
 [workspace.package]
@@ -69,14 +69,14 @@ zgui = { git = "https://github.com/sutra-rs/zgui", features = ["tokio"] }
 
 # Local
 sutra-core = { path = "app/core" }
-sutra-engine = { path = "app/engine" }
+zurich-engine = { path = "zurich/engine" }
 sutra-files = { path = "app/files" }
 sutra-typst = { path = "app/typst" }
 sutra-syntax = { path = "app/syntax" }
 sutra-ui = { path = "app/ui" }
-sutra-zurich = { path = "app/zurich" }
-sutra-input = { path = "app/input" }
-sutra-helix = { path = "app/helix" }
+zurich = { path = "zurich/zurich" }
+zurich-input = { path = "zurich/input" }
+zurich-helix = { path = "zurich/helix" }
 
 [workspace.lints.clippy]
 cast_possible_truncation = "allow"

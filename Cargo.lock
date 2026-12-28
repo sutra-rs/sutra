@@ -6291,19 +6291,10 @@ dependencies = [
  "lasso",
  "reactive_stores",
  "ropey",
- "sutra-engine",
  "sutra-files",
  "thiserror 2.0.21",
  "zgui",
-]
-
-[[package]]
-name = "sutra-engine"
-version = "0.1.0"
-dependencies = [
- "ropey",
- "strum 0.28.0",
- "unicode-segmentation",
+ "zurich-engine",
 ]
 
 [[package]]
@@ -6322,38 +6313,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "sutra-helix"
-version = "0.1.0"
-dependencies = [
- "serde",
- "sutra-engine",
- "sutra-input",
- "sutra-zurich",
- "zgui",
-]
-
-[[package]]
-name = "sutra-input"
-version = "0.1.0"
-dependencies = [
- "rapidhash",
- "serde",
- "serde_with",
- "sutra-engine",
- "sutra-zurich",
- "thiserror 2.0.21",
- "toml 1.2.3+spec-1.1.0",
- "zgui",
-]
-
-[[package]]
 name = "sutra-syntax"
 version = "0.1.0"
 dependencies = [
  "cstree",
  "ropey",
- "sutra-engine",
- "sutra-zurich",
+ "zurich",
+ "zurich-engine",
 ]
 
 [[package]]
@@ -6380,31 +6346,14 @@ dependencies = [
  "jiff 1.1.1",
  "ropey",
  "sutra-core",
- "sutra-engine",
  "sutra-files",
- "sutra-helix",
  "sutra-syntax",
  "sutra-typst",
- "sutra-zurich",
  "tokio",
  "zgui",
-]
-
-[[package]]
-name = "sutra-zurich"
-version = "0.1.0"
-dependencies = [
- "cstree",
- "fxhash",
- "rapidhash",
- "reactive_stores",
- "serde",
- "serde_json",
- "serde_with",
- "smallvec 2.0.0",
- "sutra-engine",
- "thiserror 2.0.21",
- "zgui",
+ "zurich",
+ "zurich-engine",
+ "zurich-helix",
 ]
 
 [[package]]
@@ -9679,6 +9628,68 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "27bc9d5b815bc103f142aa054f561d9187d191692ec7c2d1e2b4737f8dbd7296"
 dependencies = [
  "zune-core",
+]
+
+[[package]]
+name = "zurich"
+version = "0.1.0"
+dependencies = [
+ "cstree",
+ "fxhash",
+ "rapidhash",
+ "reactive_stores",
+ "serde",
+ "serde_json",
+ "serde_with",
+ "smallvec 2.0.0",
+ "thiserror 2.0.21",
+ "zgui",
+ "zurich-engine",
+]
+
+[[package]]
+name = "zurich-engine"
+version = "0.1.0"
+dependencies = [
+ "ropey",
+ "strum 0.28.0",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "zurich-helix"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "zgui",
+ "zurich",
+ "zurich-engine",
+ "zurich-input",
+]
+
+[[package]]
+name = "zurich-input"
+version = "0.1.0"
+dependencies = [
+ "rapidhash",
+ "serde",
+ "serde_with",
+ "thiserror 2.0.21",
+ "toml 1.2.3+spec-1.1.0",
+ "zgui",
+ "zurich",
+ "zurich-engine",
+]
+
+[[package]]
+name = "zurich-modeless"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "zgui",
+ "zurich",
+ "zurich-engine",
+ "zurich-input",
 ]
 
 [[package]]

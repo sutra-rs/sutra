@@ -1,6 +1,6 @@
-use sutra_engine::Buffer;
-use sutra_input::{Bindings, keymap::Keymap};
-use sutra_zurich::bus::{Event, Flow};
+use zurich_engine::Buffer;
+use zurich_input::{Bindings, keymap::Keymap};
+use zurich::bus::{Event, Flow};
 use zgui::prelude::*;
 
 use crate::{HelixCommand, HelixMode, keymap::HelixKeymaps};

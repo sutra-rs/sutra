@@ -1,12 +1,12 @@
 [package]
-name = "sutra-input"
+name = "zurich-input"
 edition.workspace = true
 version.workspace = true
 
 [dependencies]
 rapidhash.workspace = true
-sutra-engine.workspace = true
-sutra-zurich.workspace = true
+zurich-engine.workspace = true
+zurich.workspace = true
 serde.workspace = true
 toml.workspace = true
 thiserror.workspace = true

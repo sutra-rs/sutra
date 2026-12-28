@@ -1,4 +1,4 @@
-use sutra_engine::{Buffer, Cursor};
+use zurich_engine::{Buffer, Cursor};
 use crate::deco::{Decorations, Style};
 
 pub fn bar_cursors(buf: &Buffer) -> Decorations {

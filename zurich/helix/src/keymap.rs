@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use sutra_input::{keymap, keymap::{Keymap}};
+use zurich_input::{keymap, keymap::{Keymap}};
 
 use crate::HelixCommand;
 

@@ -3,9 +3,9 @@ use serde::{Deserialize, Serialize};
 mod handler;
 mod keymap;
 
-use sutra_engine::Buffer;
-use sutra_input::Keyed;
-use sutra_zurich::{
+use zurich_engine::Buffer;
+use zurich_input::Keyed;
+use zurich::{
     bus::InputHandler,
     deco::Decorations,
     ext::{bar_cursors, block_cursors},

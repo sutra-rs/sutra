@@ -1,4 +1,4 @@
-use sutra_engine::{Buffer, Transaction, ropey::Rope};
+use zurich_engine::{Buffer, Transaction, ropey::Rope};
 use zgui::prelude::*;
 
 use crate::bus::{Event, Flow, InputHandler};
@@ -6,15 +6,16 @@ use crate::bus::{Event, Flow, InputHandler};
 pub mod bus;
 pub mod chord;
 pub mod deco;
-pub mod input;
 pub mod ext;
+pub mod input;
 mod ui;
 
 pub use crate::ui::ZurichProps;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone, Copy)]
 pub struct Model {
     pub(crate) buf: RwSignal<Buffer>,
+    pub(crate) input_ref: Option<NodeRef>,
     pub(crate) handler: StoredValue<Box<dyn InputHandler>, LocalStorage>,
 }
 
@@ -22,6 +23,7 @@ impl Model {
     pub fn new(buf: RwSignal<Buffer>, handler: Box<dyn InputHandler>) -> Self {
         Self {
             buf,
+            input_ref: None,
             handler: StoredValue::new_local(handler),
         }
     }
@@ -50,5 +52,11 @@ impl Model {
 
     pub fn apply(&self, tx: &Transaction) {
         self.buf.update(|buf| buf.apply(tx));
+    }
+
+    pub fn focus(&self) {
+        // todo: remove expect
+        let input_ref = self.input_ref.expect("zurich is not mounted");
+        input_ref.focus();
     }
 }

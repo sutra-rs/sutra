@@ -1,13 +1,13 @@
 [package]
-name = "sutra-helix"
+name = "zurich-modeless"
 edition.workspace = true
 version.workspace = true
 
 [dependencies]
 serde.workspace = true
-sutra-engine.workspace = true
-sutra-input.workspace = true
-sutra-zurich.workspace = true
+zurich-engine.workspace = true
+zurich-input.workspace = true
+zurich.workspace = true
 zgui.workspace = true
 
 [lints]

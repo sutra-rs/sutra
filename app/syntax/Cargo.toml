@@ -6,8 +6,8 @@ version.workspace = true
 [dependencies]
 cstree.workspace = true
 ropey.workspace = true
-sutra-engine.workspace = true
-sutra-zurich.workspace = true
+zurich-engine.workspace = true
+zurich.workspace = true
 
 [lints]
 workspace = true

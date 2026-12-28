@@ -2,7 +2,7 @@ use rapidhash::RapidHashMap;
 use serde::{Deserialize, Deserializer, Serialize, de::Error};
 use toml::Value;
 
-pub use sutra_zurich::chord::Chord;
+pub use zurich::chord::Chord;
 
 #[derive(Debug, Serialize)]
 pub struct Keymap<C>(RapidHashMap<Chord, Node<C>>);
