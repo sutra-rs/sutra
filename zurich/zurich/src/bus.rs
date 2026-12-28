@@ -1,6 +1,6 @@
 use crate::chord::Chord;
-use zurich_engine::Buffer;
 use zgui::vocab::Deletion;
+use zurich_engine::Buffer;
 
 #[derive(Clone, Copy)]
 pub enum Event<'a> {
@@ -26,7 +26,10 @@ pub trait InputHandler: 'static {
         Or(self, next)
     }
 
-    fn mk(self) -> Box<Self> where Self: Sized {
+    fn mk(self) -> Box<Self>
+    where
+        Self: Sized,
+    {
         Box::new(self)
     }
 }
@@ -39,5 +42,11 @@ impl<A: InputHandler, B: InputHandler> InputHandler for Or<A, B> {
             Flow::Consume => Flow::Consume,
             Flow::Pass => self.1.handle(event, buf),
         }
+    }
+}
+
+impl<H: InputHandler + ?Sized> InputHandler for Box<H> {
+    fn handle(&mut self, event: Event<'_>, buf: &mut Buffer) -> Flow {
+        (**self).handle(event, buf)
     }
 }

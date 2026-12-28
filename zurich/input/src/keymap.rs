@@ -96,7 +96,7 @@ impl<'de, C: Deserialize<'de>> Deserialize<'de> for Keymap<C> {
 
 #[macro_export]
 macro_rules! keymap {
-    { $( $( $first:ident $(+ $rest:ident)* )+ = $cmd:expr );* $(;)? } => {{
+    { $( $( $first:ident $(+ $rest:ident)* )+ = $cmd:expr ),* $(,)? } => {{
         #[allow(unused_mut)]
         let mut keymap = $crate::keymap::Keymap::new();
         $(

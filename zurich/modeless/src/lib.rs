@@ -1,16 +1,17 @@
 mod handler;
+mod search;
 
-use zurich_engine::Buffer;
-use zurich_input::{Keyed, keymap::Keymap};
+use zgui::prelude::*;
 use zurich::{
     bus::InputHandler,
-    deco::Decorations,
-    ext::bar_cursors,
+    ext::{Extension, bar_cursors},
     input::{Mouse, Typing},
 };
-use zgui::prelude::*;
+use zurich_engine::Buffer;
+use zurich_input::{Keyed, keymap, keymap::Keymap};
 
 use crate::handler::ModelessHandler;
+pub use crate::search::search;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StandardCommand {
@@ -18,15 +19,30 @@ pub enum StandardCommand {
     MoveCharRight,
 }
 
-pub type ModelessKeymap = Keymap<StandardCommand>;
+#[derive(Debug, Default)]
+pub struct ModelessKeymap(Keymap<StandardCommand>);
 
-pub fn modeless(
-    buf: RwSignal<Buffer>,
-    keymap: ModelessKeymap,
-) -> (impl InputHandler, Signal<Decorations, LocalStorage>) {
+impl ModelessKeymap {
+    pub fn empty() -> Self {
+        Self(Keymap::default())
+    }
+
+    pub fn new(keymap: Keymap<StandardCommand>) -> Self {
+        Self(keymap)
+    }
+
+    pub fn preset() -> Self {
+        Self::new(keymap! {
+            ArrowLeft = StandardCommand::MoveCharLeft,
+            ArrowRight = StandardCommand::MoveCharRight,
+        })
+    }
+}
+
+pub fn modeless(buf: RwSignal<Buffer>, keymap: ModelessKeymap) -> Extension {
     let handler = Keyed::new(ModelessHandler::new(keymap))
         .or(Mouse::new())
         .or(Typing::new());
     let decos = Signal::derive_local(move || buf.with(bar_cursors));
-    (handler, decos)
+    search(buf).with((handler, decos))
 }

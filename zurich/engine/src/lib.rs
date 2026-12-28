@@ -1,4 +1,4 @@
-use std::fmt::Display;
+use std::{fmt::Display, range::Range};
 
 use ropey::{LineType, Rope, RopeSlice, iter::Lines};
 
@@ -160,6 +160,17 @@ impl Buffer {
     pub fn move_selection(&mut self, delta: isize, extend: bool) {
         let text = self.text().clone();
         self.selection_mut().move_by(delta, extend, &text);
+    }
+
+    pub fn find(&self, query: &str) -> Vec<Range<usize>> {
+        if query.is_empty() {
+            return Vec::new();
+        }
+        self.text
+            .to_string()
+            .match_indices(query)
+            .map(|(at, found)| (at..at + found.len()).into())
+            .collect()
     }
 }
 

@@ -1,6 +1,6 @@
+use zurich::bus::Flow;
 use zurich_engine::Buffer;
 use zurich_input::{Bindings, keymap::Keymap};
-use zurich::bus::Flow;
 
 use crate::{ModelessKeymap, StandardCommand};
 
@@ -19,7 +19,7 @@ impl Bindings for ModelessHandler {
     type Command = StandardCommand;
 
     fn keymap(&self) -> Option<&Keymap<Self::Command>> {
-        Some(&self.keymap)
+        Some(&self.keymap.0)
     }
 
     fn execute(&mut self, cmd: Self::Command, buf: &mut Buffer) -> Flow {

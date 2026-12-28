@@ -3,18 +3,17 @@ use serde::{Deserialize, Serialize};
 mod handler;
 mod keymap;
 
-use zurich_engine::Buffer;
-use zurich_input::Keyed;
+use zgui::prelude::*;
 use zurich::{
     bus::InputHandler,
-    deco::Decorations,
-    ext::{bar_cursors, block_cursors},
+    ext::{Extension, bar_cursors, block_cursors},
     input::{Mouse, Typing},
 };
-use zgui::prelude::*;
+use zurich_engine::Buffer;
+use zurich_input::Keyed;
 
 pub use crate::keymap::HelixKeymaps;
-pub use handler::HelixHandler;
+pub use handler::HelixBindings;
 
 #[derive(Debug, PartialEq, Eq, Copy, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -33,12 +32,9 @@ pub enum HelixMode {
     Insert,
 }
 
-pub fn helix(
-    buf: RwSignal<Buffer>,
-    keymaps: HelixKeymaps,
-) -> (impl InputHandler, Signal<Decorations, LocalStorage>) {
+pub fn helix(buf: RwSignal<Buffer>, keymaps: HelixKeymaps) -> Extension {
     let mode = RwSignal::new(HelixMode::default());
-    let handler = Keyed::new(HelixHandler::new(keymaps, mode))
+    let handler = Keyed::new(HelixBindings::new(keymaps, mode))
         .or(Mouse::new())
         .or(Typing::new());
     let decos = Signal::derive_local(move || {
@@ -47,5 +43,5 @@ pub fn helix(
             HelixMode::Insert => bar_cursors(buf),
         })
     });
-    (handler, decos)
+    (handler, decos).into()
 }

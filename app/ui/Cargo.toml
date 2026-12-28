@@ -13,7 +13,10 @@ sutra-files.workspace = true
 sutra-syntax.workspace = true
 sutra-typst.workspace = true
 zurich.workspace = true
+zurich-input.workspace = true
+zurich-ext.workspace = true
 zurich-helix.workspace = true
+zurich-modeless.workspace = true
 tokio.workspace = true
 zgui.workspace = true
 

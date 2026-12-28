@@ -6,18 +6,18 @@ use zgui::prelude::*;
 use crate::{HelixCommand, HelixMode, keymap::HelixKeymaps};
 
 #[derive(Debug)]
-pub struct HelixHandler {
+pub struct HelixBindings {
     keymaps: HelixKeymaps,
     mode: RwSignal<HelixMode>,
 }
 
-impl HelixHandler {
+impl HelixBindings {
     pub fn new(keymaps: HelixKeymaps, mode: RwSignal<HelixMode>) -> Self {
         Self { keymaps, mode }
     }
 }
 
-impl Bindings for HelixHandler {
+impl Bindings for HelixBindings {
     type Command = HelixCommand;
 
     fn keymap(&self) -> Option<&Keymap<Self::Command>> {

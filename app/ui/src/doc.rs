@@ -1,14 +1,16 @@
 use ropey::LineType;
 use sutra_core::{Document, WorkspaceStoreFields};
+use sutra_typst::Shared;
+use zgui::{prelude::*, tokio::watch_signal};
+use zurich::{
+    ZurichProps,
+    bus::{Flow, InputHandler},
+    ext::Extension,
+};
 use zurich_engine::Buffer;
 use zurich_helix::{HelixKeymaps, helix};
-use sutra_typst::Shared;
-use zurich::{
-    Model,
-    bus::InputHandler,
-    ZurichProps
-};
-use zgui::{prelude::*, tokio::watch_signal};
+use zurich_input::{Bindings, Keyed, keymap::Keymap};
+use zurich_modeless::{ModelessKeymap, modeless, search};
 
 use crate::{
     Ws,
@@ -39,13 +41,42 @@ pub fn Document(doc: Document) -> impl IntoView {
         return AnyView::new(view! { "can't open this file" });
     };
     let buffer = RwSignal::new(Buffer::from_rope(initial, LineType::Unicode));
-    let (handler, decos) = helix(buffer, HelixKeymaps::default());
-    // todo: more layers
-    let handler = handler.mk();
-    let model: Model = Model::new(buffer, handler);
+    let ext = sutra()
+        .with(modeless(buffer, ModelessKeymap::preset()))
+        .with(search(buffer));
     let _compiled = watch_signal(out_rx);
 
     AnyView::new(view! {
-        Zurich(model, decos, font="JetBrains Mono, ui-monospace, monospace")
+        Zurich(buffer, ext)
     })
+}
+
+pub fn sutra() -> Extension {
+    Extension::from_handler(Keyed::new(SutraBindings::default()).mk())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SutraCommand {}
+
+#[derive(Default)]
+pub struct SutraBindings {
+    keymap: Keymap<SutraCommand>,
+}
+
+impl SutraBindings {
+    pub fn new(keymap: Keymap<SutraCommand>) -> Self {
+        Self { keymap }
+    }
+}
+
+impl Bindings for SutraBindings {
+    type Command = SutraCommand;
+
+    fn keymap(&self) -> Option<&Keymap<Self::Command>> {
+        Some(&self.keymap)
+    }
+
+    fn execute(&mut self, _cmd: Self::Command, _buf: &mut Buffer) -> Flow {
+        Flow::Pass
+    }
 }

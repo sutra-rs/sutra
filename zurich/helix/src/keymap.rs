@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use zurich_input::{keymap, keymap::{Keymap}};
+use zurich_input::{keymap, keymap::Keymap};
 
 use crate::HelixCommand;
 
@@ -21,15 +21,15 @@ impl Default for HelixKeymaps {
     fn default() -> Self {
         Self {
             normal: keymap! {
-                I = HelixCommand::Insert;
-                D = HelixCommand::Delete;
-                ArrowLeft = HelixCommand::MoveCharLeft;
-                ArrowRight = HelixCommand::MoveCharRight;
+                I = HelixCommand::Insert,
+                D = HelixCommand::Delete,
+                ArrowLeft = HelixCommand::MoveCharLeft,
+                ArrowRight = HelixCommand::MoveCharRight,
             },
             insert: keymap! {
-                Escape = HelixCommand::Normal;
-                ArrowLeft = HelixCommand::MoveCharLeft;
-                ArrowRight = HelixCommand::MoveCharRight;
+                Escape = HelixCommand::Normal,
+                ArrowLeft = HelixCommand::MoveCharLeft,
+                ArrowRight = HelixCommand::MoveCharRight,
             },
         }
     }

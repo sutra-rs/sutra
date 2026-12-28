@@ -54,6 +54,11 @@ impl Decorations {
         &self.items
     }
 
+    pub fn plus(self, other: Decorations) -> Self {
+        let items = self.items.into_iter().chain(other.items).collect();
+        Self { items }
+    }
+
     // todo: improve
     pub fn extend_clone(&mut self, other: &Decorations) {
         for item in &other.items {

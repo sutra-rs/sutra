@@ -1,8 +1,8 @@
-use zurich_engine::Buffer;
 use zurich::{
     bus::{Event, Flow, InputHandler},
     chord::Chord,
 };
+use zurich_engine::Buffer;
 
 use crate::keymap::{Keymap, Step};
 
