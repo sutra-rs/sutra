@@ -13,11 +13,12 @@ pub struct Chord {
     pub modifiers: Modifiers,
 }
 
-const MODIFIERS: [(&str, Modifiers); 4] = [
+const MODIFIERS: [(&str, Modifiers); 5] = [
     ("ctrl", Modifiers::CONTROL),
     ("alt", Modifiers::ALT),
     ("shift", Modifiers::SHIFT),
     ("meta", Modifiers::META),
+    ("mod", Modifiers::PRIMARY)
 ];
 
 impl Display for Chord {

@@ -14,18 +14,28 @@ use zurich_input::{Bindings, Keyed, keymap, keymap::Keymap};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SearchCommand {
     Open,
+    Next,
+    Replace,
     Close,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SearchMode {
+    Open,
+    Replace,
+    Off,
 }
 
 static KEYMAP: LazyLock<Keymap<SearchCommand>> = LazyLock::new(|| {
     keymap! {
-        Ctrl+F = SearchCommand::Open,
+        Mod+F = SearchCommand::Open,
+        Mod+R = SearchCommand::Replace,
         Escape = SearchCommand::Close,
     }
 });
 
 struct SearchBindings {
-    open: RwSignal<bool>,
+    mode: RwSignal<SearchMode>,
 }
 
 impl Bindings for SearchBindings {
@@ -36,18 +46,25 @@ impl Bindings for SearchBindings {
     }
 
     fn execute(&mut self, cmd: Self::Command, _buf: &mut Buffer) -> Flow {
-        let open = cmd == SearchCommand::Open;
-        if self.open.get_untracked() == open {
-            return Flow::Pass;
+        let current = self.mode.get_untracked();
+        let new = match cmd {
+            SearchCommand::Open => SearchMode::Open,
+            SearchCommand::Replace => SearchMode::Replace,
+            SearchCommand::Close => SearchMode::Off,
+            _ => return Flow::Pass,
+        };
+        if current == new {
+            Flow::Pass
+        } else {
+            self.mode.set(new);
+            Flow::Consume
         }
-        self.open.set(open);
-        Flow::Consume
     }
 }
 
 pub fn search(buf: RwSignal<Buffer>) -> Extension {
     install_stylesheet("zurich-search-match", MATCH_CSS);
-    let open = RwSignal::new(false);
+    let mode = RwSignal::new(SearchMode::Off);
     let query = RwSignal::new(String::new());
     let case_sensitive = RwSignal::new(false);
     let regex = RwSignal::new(false);
@@ -72,7 +89,7 @@ pub fn search(buf: RwSignal<Buffer>) -> Extension {
     let invalid = Signal::derive(move || re.with(Option::is_none));
     let matches = Memo::new(move |_| {
         rev.track();
-        if !open.get() {
+        if mode.get() == SearchMode::Off {
             return None;
         }
         if query.with(String::is_empty) {
@@ -95,18 +112,18 @@ pub fn search(buf: RwSignal<Buffer>) -> Extension {
     });
     let count = Signal::derive(move || matches.with(|m| m.as_ref().map_or(0, Vec::len)));
 
-    let handler = Keyed::new(SearchBindings { open });
+    let handler = Keyed::new(SearchBindings { mode });
     (
         handler,
         decos,
-        view! { Search(open, query, case_sensitive, regex, count, invalid) },
+        view! { Search(mode, query, case_sensitive, regex, count, invalid) },
     )
         .into()
 }
 
 #[component]
 fn Search(
-    open: RwSignal<bool>,
+    mode: RwSignal<SearchMode>,
     query: RwSignal<String>,
     case_sensitive: RwSignal<bool>,
     regex: RwSignal<bool>,
@@ -115,14 +132,14 @@ fn Search(
 ) -> impl IntoView {
     install_stylesheet(SearchSheet::CLASS, SearchSheet::CSS);
     view! {
-        if move || open.get() {
-            {search_box(open, query, case_sensitive, regex, count, invalid)}
+        if move || mode.get() == SearchMode::Off {
+            {search_box(mode, query, case_sensitive, regex, count, invalid)}
         }
     }
 }
 
 fn search_box(
-    open: RwSignal<bool>,
+    mode: RwSignal<SearchMode>,
     query: RwSignal<String>,
     case_sensitive: RwSignal<bool>,
     regex: RwSignal<bool>,
@@ -142,7 +159,7 @@ fn search_box(
     on_cleanup_local(move || drop(init));
 
     let close = move || {
-        open.set(false);
+        mode.set(SearchMode::Off);
         editor.focus();
     };
     let status = move || match count.get() {
