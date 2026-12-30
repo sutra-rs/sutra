@@ -58,6 +58,14 @@ impl Cursor {
             end: self.anchor.max(self.head),
         }
     }
+
+    pub fn span(&self, text: &Rope) -> Range<usize> {
+        let block = self.block(text);
+        Range {
+            start: self.anchor.min(block),
+            end: self.anchor.max(block),
+        }
+    }
 }
 
 fn head_after(text: &Rope, block: usize) -> usize {

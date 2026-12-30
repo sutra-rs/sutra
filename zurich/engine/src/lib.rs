@@ -70,8 +70,8 @@ impl Buffer {
         let string = text.to_string();
         let rope = self.text.clone();
         self.change(|cursor| {
-            let at = cursor.block(&rope);
-            (at, at, Some(string.clone()))
+            let span = cursor.span(&rope);
+            (span.start, span.end, Some(string.clone()))
         });
     }
 
@@ -87,16 +87,24 @@ impl Buffer {
     pub fn delete_forwards(&mut self) {
         let rope = self.text().clone();
         self.change(|cursor| {
-            let at = cursor.block(&rope);
-            (at, at.next(&rope), None)
+            let span = cursor.span(&rope);
+            if span.is_empty() {
+                (span.start, span.start.next(&rope), None)
+            } else {
+                (span.start, span.end, None)
+            }
         });
     }
 
     pub fn delete_backwards(&mut self) {
         let rope = self.text().clone();
         self.change(|cursor| {
-            let at = cursor.block(&rope);
-            (at.prev(&rope), at, None)
+            let span = cursor.span(&rope);
+            if span.is_empty() {
+                (span.start.prev(&rope), span.start, None)
+            } else {
+                (span.start, span.end, None)
+            }
         });
     }
 

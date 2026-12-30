@@ -17,6 +17,9 @@ pub use crate::search::search;
 pub enum StandardCommand {
     MoveCharLeft,
     MoveCharRight,
+    ExtendCharLeft,
+    ExtendCharRight,
+    SelectAll,
 }
 
 #[derive(Debug, Default)]
@@ -33,8 +36,11 @@ impl ModelessKeymap {
 
     pub fn preset() -> Self {
         Self::new(keymap! {
+            Mod+A = StandardCommand::SelectAll,
             ArrowLeft = StandardCommand::MoveCharLeft,
             ArrowRight = StandardCommand::MoveCharRight,
+            Shift+ArrowLeft = StandardCommand::ExtendCharLeft,
+            Shift+ArrowRight = StandardCommand::ExtendCharRight,
         })
     }
 }

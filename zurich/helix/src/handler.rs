@@ -34,6 +34,8 @@ impl Bindings for HelixBindings {
             HelixCommand::Delete => buf.delete(),
             HelixCommand::MoveCharLeft => buf.move_selection(-1, false),
             HelixCommand::MoveCharRight => buf.move_selection(1, false),
+            HelixCommand::ExtendCharLeft => buf.move_selection(-1, true),
+            HelixCommand::ExtendCharRight => buf.move_selection(1, true),
         }
         Flow::Consume
     }

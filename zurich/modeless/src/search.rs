@@ -1,4 +1,4 @@
-use std::sync::LazyLock;
+use std::{range::Range, sync::LazyLock};
 
 use regex_cursor::{engines::meta::Regex, regex_automata::util::syntax::Config};
 use zgui::{prelude::*, reactive::RenderEffect};
@@ -10,6 +10,8 @@ use zurich::{
 };
 use zurich_engine::Buffer;
 use zurich_input::{Bindings, Keyed, keymap, keymap::Keymap};
+
+type Matches = Memo<Option<Vec<Range<usize>>>>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SearchCommand {
@@ -30,12 +32,15 @@ static KEYMAP: LazyLock<Keymap<SearchCommand>> = LazyLock::new(|| {
     keymap! {
         Mod+F = SearchCommand::Open,
         Mod+R = SearchCommand::Replace,
+        Enter = SearchCommand::Next,
         Escape = SearchCommand::Close,
     }
 });
 
 struct SearchBindings {
     mode: RwSignal<SearchMode>,
+    current: RwSignal<usize>,
+    matches: Matches,
 }
 
 impl Bindings for SearchBindings {
@@ -46,12 +51,16 @@ impl Bindings for SearchBindings {
     }
 
     fn execute(&mut self, cmd: Self::Command, _buf: &mut Buffer) -> Flow {
+        let handle: Handle = expect_context();
         let current = self.mode.get_untracked();
         let new = match cmd {
             SearchCommand::Open => SearchMode::Open,
             SearchCommand::Replace => SearchMode::Replace,
             SearchCommand::Close => SearchMode::Off,
-            _ => return Flow::Pass,
+            SearchCommand::Next => {
+                self.current.set(self.current.get_untracked() + 1);
+                return Flow::Consume;
+            }
         };
         if current == new {
             Flow::Pass
@@ -68,6 +77,7 @@ pub fn search(buf: RwSignal<Buffer>) -> Extension {
     let query = RwSignal::new(String::new());
     let case_sensitive = RwSignal::new(false);
     let regex = RwSignal::new(false);
+    let current = RwSignal::new(0);
 
     let rev: Memo<u64> = Memo::new(move |_| buf.with(Buffer::rev));
     let re = Memo::new_with_compare(
@@ -104,15 +114,22 @@ pub fn search(buf: RwSignal<Buffer>) -> Extension {
             let Some(matches) = matches else {
                 return;
             };
-            for &range in matches {
+            for (i, &range) in matches.iter().enumerate() {
                 decos.add(range, Style::Other("search-match"));
+                if current.get() % matches.len() == i {
+                    decos.add(range, Style::Other("current"));
+                }
             }
         });
         decos
     });
     let count = Signal::derive(move || matches.with(|m| m.as_ref().map_or(0, Vec::len)));
 
-    let handler = Keyed::new(SearchBindings { mode });
+    let handler = Keyed::new(SearchBindings {
+        mode,
+        current,
+        matches,
+    });
     (
         handler,
         decos,
@@ -132,7 +149,7 @@ fn Search(
 ) -> impl IntoView {
     install_stylesheet(SearchSheet::CLASS, SearchSheet::CSS);
     view! {
-        if move || mode.get() == SearchMode::Off {
+        if move || mode.get() != SearchMode::Off {
             {search_box(mode, query, case_sensitive, regex, count, invalid)}
         }
     }
@@ -202,7 +219,10 @@ fn toggle(label: &'static str, value: RwSignal<bool>) -> impl IntoView {
     }
 }
 
-const MATCH_CSS: &str = ".search-match { padding: 0.09em 0; background-color: #ffe58f; }";
+const MATCH_CSS: &str = "
+.search-match { padding: 0.09em 0; background-color: #ffe58f; }
+.search-match.current { background-color: #fc9d03; }
+";
 
 style! { SearchSheet =>
     ":scope {

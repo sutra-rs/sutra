@@ -23,6 +23,8 @@ pub enum HelixCommand {
     Delete,
     MoveCharLeft,
     MoveCharRight,
+    ExtendCharLeft,
+    ExtendCharRight,
 }
 
 #[derive(Clone, Serialize, Deserialize, Default)]

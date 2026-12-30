@@ -41,8 +41,7 @@ pub fn Document(doc: Document) -> impl IntoView {
     };
     let buffer = RwSignal::new(Buffer::from_rope(initial, LineType::Unicode));
     let ext = sutra()
-        .with(modeless(buffer, ModelessKeymap::preset()))
-        .with(search(buffer));
+        .with(modeless(buffer, ModelessKeymap::preset()));
     let _compiled = watch_signal(out_rx);
 
     AnyView::new(view! {

@@ -26,6 +26,9 @@ impl Bindings for ModelessHandler {
         match cmd {
             StandardCommand::MoveCharLeft => buf.move_selection(-1, false),
             StandardCommand::MoveCharRight => buf.move_selection(1, false),
+            StandardCommand::ExtendCharLeft => buf.move_selection(-1, true),
+            StandardCommand::ExtendCharRight => buf.move_selection(1, true),
+            StandardCommand::SelectAll => buf.select_all(),
         }
         Flow::Consume
     }

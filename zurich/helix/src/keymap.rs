@@ -8,12 +8,14 @@ use crate::HelixCommand;
 pub struct HelixKeymaps {
     pub normal: Keymap<HelixCommand>,
     pub insert: Keymap<HelixCommand>,
+    pub select: Keymap<HelixCommand>,
 }
 
 impl HelixKeymaps {
     pub fn overwrite(&mut self, user: Self) {
         self.normal.overwrite(user.normal);
         self.insert.overwrite(user.insert);
+        self.select.overwrite(user.select);
     }
 }
 
@@ -31,6 +33,11 @@ impl Default for HelixKeymaps {
                 ArrowLeft = HelixCommand::MoveCharLeft,
                 ArrowRight = HelixCommand::MoveCharRight,
             },
+            select: keymap! {
+                Escape = HelixCommand::Normal,
+                ArrowLeft = HelixCommand::MoveCharLeft,
+                ArrowRight = HelixCommand::MoveCharRight,
+            }
         }
     }
 }
