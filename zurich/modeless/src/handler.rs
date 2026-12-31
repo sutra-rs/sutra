@@ -2,7 +2,7 @@ use zurich::bus::Flow;
 use zurich_engine::Buffer;
 use zurich_input::{Bindings, keymap::Keymap};
 
-use crate::{ModelessKeymap, StandardCommand};
+use crate::{StandardCommand, keymap::ModelessKeymap};
 
 #[derive(Debug)]
 pub struct ModelessHandler {

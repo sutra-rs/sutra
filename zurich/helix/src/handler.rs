@@ -24,12 +24,14 @@ impl Bindings for HelixBindings {
         match self.mode.get_untracked() {
             HelixMode::Normal => Some(&self.keymaps.normal),
             HelixMode::Insert => Some(&self.keymaps.insert),
+            HelixMode::Select => Some(&self.keymaps.select),
         }
     }
 
     fn execute(&mut self, cmd: Self::Command, buf: &mut Buffer) -> Flow {
         match cmd {
             HelixCommand::Insert => self.mode.set(HelixMode::Insert),
+            HelixCommand::Select => self.mode.set(HelixMode::Select),
             HelixCommand::Normal => self.mode.set(HelixMode::Normal),
             HelixCommand::Delete => buf.delete(),
             HelixCommand::MoveCharLeft => buf.move_selection(-1, false),
@@ -43,7 +45,7 @@ impl Bindings for HelixBindings {
     fn fallback(&mut self, event: Event<'_>, _buf: &mut Buffer) -> Flow {
         match (self.mode.get_untracked(), event) {
             (
-                HelixMode::Normal,
+                HelixMode::Normal | HelixMode::Select,
                 Event::Key(_) | Event::Text(_) | Event::Compose(_) | Event::Delete(_),
             ) => Flow::Consume,
             _ => Flow::Pass,

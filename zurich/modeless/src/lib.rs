@@ -1,6 +1,9 @@
 mod handler;
+mod keymap;
 mod search;
 
+use bon::builder;
+use serde::{Deserialize, Serialize};
 use zgui::prelude::*;
 use zurich::{
     bus::InputHandler,
@@ -8,12 +11,16 @@ use zurich::{
     input::{Mouse, Typing},
 };
 use zurich_engine::Buffer;
-use zurich_input::{Keyed, keymap, keymap::Keymap};
+use zurich_input::Keyed;
 
 use crate::handler::ModelessHandler;
-pub use crate::search::search;
+pub use crate::{
+    keymap::ModelessKeymap,
+    search::{SearchMode, search},
+};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum StandardCommand {
     MoveCharLeft,
     MoveCharRight,
@@ -22,33 +29,26 @@ pub enum StandardCommand {
     SelectAll,
 }
 
-#[derive(Debug, Default)]
-pub struct ModelessKeymap(Keymap<StandardCommand>);
-
-impl ModelessKeymap {
-    pub fn empty() -> Self {
-        Self(Keymap::default())
-    }
-
-    pub fn new(keymap: Keymap<StandardCommand>) -> Self {
-        Self(keymap)
-    }
-
-    pub fn preset() -> Self {
-        Self::new(keymap! {
-            Mod+A = StandardCommand::SelectAll,
-            ArrowLeft = StandardCommand::MoveCharLeft,
-            ArrowRight = StandardCommand::MoveCharRight,
-            Shift+ArrowLeft = StandardCommand::ExtendCharLeft,
-            Shift+ArrowRight = StandardCommand::ExtendCharRight,
-        })
-    }
-}
-
-pub fn modeless(buf: RwSignal<Buffer>, keymap: ModelessKeymap) -> Extension {
+#[builder(finish_fn = build, derive(Into))]
+pub fn modeless(
+    #[builder(start_fn)] buffer: RwSignal<Buffer>,
+    #[builder(field = ModelessKeymap::preset())] keymap: ModelessKeymap,
+) -> Extension {
     let handler = Keyed::new(ModelessHandler::new(keymap))
         .or(Mouse::new())
         .or(Typing::new());
-    let decos = Signal::derive_local(move || buf.with(bar_cursors));
-    search(buf).with((handler, decos))
+    let decos = Signal::derive_local(move || buffer.with(bar_cursors));
+    (handler, decos).into()
+}
+
+impl<S: modeless_builder::State> ModelessBuilder<S> {
+    pub fn keymap(mut self, keymap: ModelessKeymap) -> Self {
+        self.keymap = keymap;
+        self
+    }
+
+    pub fn overwrite(mut self, top: ModelessKeymap) -> Self {
+        self.keymap.overwrite(top);
+        self
+    }
 }

@@ -31,19 +31,23 @@ impl Extension {
             view: None,
         }
     }
+}
 
-    pub fn with<T: Into<Extension>>(self, next: T) -> Extension {
-        let next = next.into();
-        let handler = self.handler.or(next.handler);
-        let (first, second) = (self.decos, next.decos);
+pub trait Compose: Into<Extension> {
+    fn with(self, top: impl Into<Extension>) -> Extension {
+        let (base, top) = (self.into(), top.into());
+        let handler = top.handler.or(base.handler);
+        let (first, second) = (base.decos, top.decos);
         let decos = Signal::derive_local(move || first.get().plus(second.get()));
-        let view = match (self.view, next.view) {
+        let view = match (base.view, top.view) {
             (Some(first), Some(second)) => Some(AnyView::new((first, second))),
             (first, second) => first.or(second),
         };
-        Self::new(handler.mk(), decos, view)
+        Extension::new(handler.mk(), decos, view)
     }
 }
+
+impl<T: Into<Extension>> Compose for T {}
 
 impl<H: InputHandler> From<(H, Decorations)> for Extension {
     fn from(value: (H, Decorations)) -> Self {

@@ -6,12 +6,12 @@ use zgui::{prelude::*, tokio::watch_signal};
 use zurich::{
     ZurichProps,
     bus::{Flow, InputHandler},
-    ext::Extension,
+    ext::{Compose, Extension},
 };
 use zurich_engine::Buffer;
-use zurich_helix::{HelixKeymaps, helix};
+use zurich_helix::helix;
 use zurich_input::{Bindings, Keyed, keymap::Keymap};
-use zurich_modeless::{ModelessKeymap, modeless};
+use zurich_modeless::{modeless, search};
 
 use crate::{
     Ws,
@@ -42,12 +42,11 @@ pub fn Document(doc: Document) -> impl IntoView {
         return AnyView::new(view! { "can't open this file" });
     };
     let buffer = RwSignal::new(Buffer::from_rope(initial, LineType::Unicode));
-    let preset = if ws.settings().get().style == EditingStyle::Standard {
-        modeless(buffer, ModelessKeymap::preset())
-    } else {
-        helix(buffer, HelixKeymaps::preset())
-    };
-    let ext = sutra().with(preset);
+    let style = ws.settings().with(|s| match s.style {
+        EditingStyle::Standard => modeless(buffer).with(search(buffer)),
+        EditingStyle::Helix => helix(buffer).build(),
+    });
+    let ext = style.with(sutra());
     let _compiled = watch_signal(out_rx);
 
     AnyView::new(view! {

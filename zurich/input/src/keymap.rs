@@ -4,7 +4,7 @@ use toml::Value;
 
 pub use zurich::chord::Chord;
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Keymap<C>(RapidHashMap<Chord, Node<C>>);
 
 impl<C> Default for Keymap<C> {
@@ -24,8 +24,13 @@ impl<C> Keymap<C> {
         Self(RapidHashMap::default())
     }
 
-    pub fn overwrite(&mut self, other: Self) {
-        overwrite(&mut self.0, other.0);
+    pub fn overwrite(&mut self, top: Self) {
+        overwrite(&mut self.0, top.0);
+    }
+
+    pub fn overwriting(mut self, top: Self) -> Self {
+        self.overwrite(top);
+        self
     }
 
     pub fn insert(&mut self, keys: &[Chord], cmd: C) {
@@ -113,7 +118,7 @@ macro_rules! keymap {
     }};
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(untagged)]
 pub enum Node<C> {
     Bind(C),

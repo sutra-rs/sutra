@@ -1,5 +1,6 @@
 use std::{range::Range, sync::LazyLock};
 
+use bon::builder;
 use regex_cursor::{engines::meta::Regex, regex_automata::util::syntax::Config};
 use zgui::{prelude::*, reactive::RenderEffect};
 use zurich::{
@@ -21,10 +22,11 @@ enum SearchCommand {
     Close,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum SearchMode {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SearchMode {
     Open,
     Replace,
+    #[default]
     Off,
 }
 
@@ -55,6 +57,7 @@ impl Bindings for SearchBindings {
             SearchCommand::Open => SearchMode::Open,
             SearchCommand::Replace => SearchMode::Replace,
             SearchCommand::Close => SearchMode::Off,
+            SearchCommand::Next if current == SearchMode::Off => return Flow::Pass,
             SearchCommand::Next => {
                 self.current.set(self.current.get_untracked() + 1);
                 return Flow::Consume;
@@ -69,15 +72,18 @@ impl Bindings for SearchBindings {
     }
 }
 
-pub fn search(buf: RwSignal<Buffer>) -> Extension {
+#[builder(finish_fn = build, derive(Into))]
+pub fn search(
+    #[builder(start_fn)] buffer: RwSignal<Buffer>,
+    #[builder(default = RwSignal::new(SearchMode::default()))] mode: RwSignal<SearchMode>,
+    #[builder(default)] query: RwSignal<String>,
+    #[builder(default)] case_sensitive: RwSignal<bool>,
+    #[builder(default)] regex: RwSignal<bool>,
+    #[builder(default)] current: RwSignal<usize>,
+) -> Extension {
     install_stylesheet("zurich-search-match", MATCH_CSS);
-    let mode = RwSignal::new(SearchMode::Off);
-    let query = RwSignal::new(String::new());
-    let case_sensitive = RwSignal::new(false);
-    let regex = RwSignal::new(false);
-    let current = RwSignal::new(0);
 
-    let rev: Memo<u64> = Memo::new(move |_| buf.with(Buffer::rev));
+    let rev: Memo<u64> = Memo::new(move |_| buffer.with(Buffer::rev));
     let re = Memo::new_with_compare(
         move |_| {
             let syntax = Config::new()
@@ -104,7 +110,7 @@ pub fn search(buf: RwSignal<Buffer>) -> Extension {
             return Some(Vec::new());
         }
         let re = re.get()?;
-        buf.with_untracked(|buf| Some(buf.find(&re)))
+        buffer.with_untracked(|buf| Some(buf.find(&re)))
     });
     let decos = Signal::derive_local(move || {
         let mut decos = Decorations::default();

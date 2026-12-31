@@ -4,6 +4,8 @@ edition.workspace = true
 version.workspace = true
 
 [dependencies]
+bon.workspace = true
+serde.workspace = true
 regex-cursor.workspace = true
 regex-syntax.workspace = true
 zurich-engine.workspace = true

@@ -14,6 +14,7 @@ time = { version = "0.3.55", features = [
     "parsing",
     "macros",
 ] }
+bon = "3.11"
 bytes = "1.12"
 clap = { version = "4.6.10", features = ["derive"] }
 comemo = "0.5"
@@ -35,7 +36,6 @@ cstree = { version = "0.15", features = [
 futures = "0.3"
 imbl = "7"
 jiff = { version = "1", features = ["serde"] }
-lasso = "0.7"
 notify = "9"
 reactive_stores = "0.4"
 ropey = { version = "2.0.0-beta.1", features = ["metric_lines_unicode"] }

@@ -13,12 +13,11 @@ pub struct Chord {
     pub modifiers: Modifiers,
 }
 
-const MODIFIERS: [(&str, Modifiers); 5] = [
+const MODIFIERS: [(&str, Modifiers); 4] = [
     ("ctrl", Modifiers::CONTROL),
     ("alt", Modifiers::ALT),
     ("shift", Modifiers::SHIFT),
     ("meta", Modifiers::META),
-    ("mod", Modifiers::PRIMARY)
 ];
 
 impl Display for Chord {
@@ -49,6 +48,10 @@ impl FromStr for Chord {
         };
         let mut modifiers = Modifiers::NONE;
         for part in parts {
+            if part.eq_ignore_ascii_case("mod") {
+                modifiers |= Modifiers::PRIMARY;
+                continue;
+            }
             let Some(&(_, modifier)) = MODIFIERS
                 .iter()
                 .find(|(name, _)| name.eq_ignore_ascii_case(part))

@@ -7,10 +7,13 @@ use std::{
 use crate::dirs::{ENV_CONFIG_FOLDER, config_file};
 use jiff::tz::TimeZone;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use strum::{Display, EnumIs, EnumString};
 use thiserror::Error;
 
 mod dirs;
 mod keymap;
+
+pub use crate::keymap::Keymaps;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -35,7 +38,9 @@ impl Default for Settings {
     }
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, Display, EnumIs, EnumString,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum EditingStyle {
     #[default]

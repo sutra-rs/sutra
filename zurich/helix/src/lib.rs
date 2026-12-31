@@ -1,8 +1,10 @@
+use bon::builder;
 use serde::{Deserialize, Serialize};
 
 mod handler;
 mod keymap;
 
+use strum::{Display, EnumIs, EnumString};
 use zgui::prelude::*;
 use zurich::{
     bus::InputHandler,
@@ -19,6 +21,7 @@ pub use handler::HelixBindings;
 #[serde(rename_all = "snake_case")]
 pub enum HelixCommand {
     Insert,
+    Select,
     Normal,
     Delete,
     MoveCharLeft,
@@ -27,23 +30,42 @@ pub enum HelixCommand {
     ExtendCharRight,
 }
 
-#[derive(Clone, Serialize, Deserialize, Default)]
+#[derive(
+    Debug, Clone, Serialize, Deserialize, Default, EnumIs, EnumString, Display, PartialEq, Eq,
+)]
 pub enum HelixMode {
     #[default]
     Normal,
     Insert,
+    Select,
 }
 
-pub fn helix(buf: RwSignal<Buffer>, keymaps: HelixKeymaps) -> Extension {
-    let mode = RwSignal::new(HelixMode::default());
+#[builder(finish_fn = build, derive(Into))]
+pub fn helix(
+    #[builder(start_fn)] buffer: RwSignal<Buffer>,
+    #[builder(field = HelixKeymaps::preset())] keymaps: HelixKeymaps,
+    #[builder(default = RwSignal::new(HelixMode::default()))] mode: RwSignal<HelixMode>,
+) -> Extension {
     let handler = Keyed::new(HelixBindings::new(keymaps, mode))
         .or(Mouse::new())
         .or(Typing::new());
     let decos = Signal::derive_local(move || {
-        buf.with(|buf| match mode.get() {
-            HelixMode::Normal => block_cursors(buf),
+        buffer.with(|buf| match mode.get() {
+            HelixMode::Normal | HelixMode::Select => block_cursors(buf),
             HelixMode::Insert => bar_cursors(buf),
         })
     });
     (handler, decos).into()
+}
+
+impl<S: helix_builder::State> HelixBuilder<S> {
+    pub fn keymaps(mut self, keymaps: HelixKeymaps) -> Self {
+        self.keymaps = keymaps;
+        self
+    }
+
+    pub fn overwrite(mut self, top: HelixKeymaps) -> Self {
+        self.keymaps.overwrite(top);
+        self
+    }
 }
