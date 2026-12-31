@@ -4,17 +4,10 @@ name = "zurich"
 version.workspace = true
 
 [dependencies]
-cstree.workspace = true
 zurich-engine.workspace = true
-reactive_stores.workspace = true
 zgui.workspace = true
-rapidhash.workspace = true
-fxhash.workspace = true
 thiserror.workspace = true
-serde.workspace = true
 serde_with.workspace = true
-smallvec.workspace = true
-serde_json.workspace = true
 
 [lints]
 workspace = true

@@ -40,7 +40,6 @@ static KEYMAP: LazyLock<Keymap<SearchCommand>> = LazyLock::new(|| {
 struct SearchBindings {
     mode: RwSignal<SearchMode>,
     current: RwSignal<usize>,
-    matches: Matches,
 }
 
 impl Bindings for SearchBindings {
@@ -51,7 +50,6 @@ impl Bindings for SearchBindings {
     }
 
     fn execute(&mut self, cmd: Self::Command, _buf: &mut Buffer) -> Flow {
-        let handle: Handle = expect_context();
         let current = self.mode.get_untracked();
         let new = match cmd {
             SearchCommand::Open => SearchMode::Open,
@@ -97,7 +95,7 @@ pub fn search(buf: RwSignal<Buffer>) -> Extension {
         |_, _| true,
     );
     let invalid = Signal::derive(move || re.with(Option::is_none));
-    let matches = Memo::new(move |_| {
+    let matches: Matches = Memo::new(move |_| {
         rev.track();
         if mode.get() == SearchMode::Off {
             return None;
@@ -125,11 +123,7 @@ pub fn search(buf: RwSignal<Buffer>) -> Extension {
     });
     let count = Signal::derive(move || matches.with(|m| m.as_ref().map_or(0, Vec::len)));
 
-    let handler = Keyed::new(SearchBindings {
-        mode,
-        current,
-        matches,
-    });
+    let handler = Keyed::new(SearchBindings { mode, current });
     (
         handler,
         decos,

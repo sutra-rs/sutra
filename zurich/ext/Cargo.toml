@@ -6,7 +6,6 @@ version.workspace = true
 [dependencies]
 zurich.workspace = true
 zurich-engine.workspace = true
-zurich-input.workspace = true
 zgui.workspace = true
 serde.workspace = true
 

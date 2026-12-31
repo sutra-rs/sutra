@@ -1417,7 +1417,7 @@ dependencies = [
  "itoa",
  "phf",
  "serde",
- "smallvec 1.16.6",
+ "smallvec",
 ]
 
 [[package]]
@@ -1662,6 +1662,27 @@ dependencies = [
  "crypto-common",
  "ctutils",
  "zeroize",
+]
+
+[[package]]
+name = "dirs"
+version = "7.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8d57d423b3c82e89b9a24ca3091fee61f456a26edbd28d26c65906f4bc1dcd8f"
+dependencies = [
+ "dirs-sys",
+]
+
+[[package]]
+name = "dirs-sys"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e01a3366d27ee9890022452ee61b2b63a67e6f13f58900b651ff5665f0bb1fab"
+dependencies = [
+ "libc",
+ "option-ext",
+ "redox_users",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -2067,7 +2088,7 @@ dependencies = [
  "parlance",
  "read-fonts 0.41.0",
  "roxmltree",
- "smallvec 1.16.6",
+ "smallvec",
  "windows",
  "windows-core",
  "yeslogic-fontconfig-sys",
@@ -2222,15 +2243,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fxhash"
-version = "0.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c31b6d751ae2c7f11320402d34e41349dd1016f8d5d45e48c4312bc8625af50c"
-dependencies = [
- "byteorder",
-]
-
-[[package]]
 name = "generic-array"
 version = "0.14.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2315,7 +2327,7 @@ dependencies = [
  "peniko",
  "png",
  "skrifa 0.42.1",
- "smallvec 1.16.6",
+ "smallvec",
  "vello_common 0.0.9",
 ]
 
@@ -2392,7 +2404,7 @@ dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
  "read-fonts 0.41.0",
- "smallvec 1.16.6",
+ "smallvec",
 ]
 
 [[package]]
@@ -2526,7 +2538,7 @@ dependencies = [
  "rustc-hash 2.1.5",
  "siphasher",
  "skrifa 0.42.1",
- "smallvec 1.16.6",
+ "smallvec",
  "yoke",
 ]
 
@@ -2581,7 +2593,7 @@ dependencies = [
  "hayro-jpeg2000",
  "memchr",
  "rustc-hash 2.1.5",
- "smallvec 1.16.6",
+ "smallvec",
  "zune-jpeg",
 ]
 
@@ -2690,7 +2702,7 @@ dependencies = [
  "httpdate",
  "itoa",
  "pin-project-lite",
- "smallvec 1.16.6",
+ "smallvec",
  "tokio",
 ]
 
@@ -2752,7 +2764,7 @@ dependencies = [
  "icu_normalizer",
  "icu_properties",
  "icu_provider",
- "smallvec 1.16.6",
+ "smallvec",
  "utf16_iter",
  "utf8_iter",
  "zerovec",
@@ -2844,7 +2856,7 @@ dependencies = [
  "icu_normalizer_data",
  "icu_properties",
  "icu_provider",
- "smallvec 1.16.6",
+ "smallvec",
  "utf16_iter",
  "utf8_iter",
  "write16",
@@ -2924,7 +2936,7 @@ dependencies = [
  "icu_segmenter_data",
  "potential_utf",
  "serde",
- "smallvec 1.16.6",
+ "smallvec",
  "utf8_iter",
  "zerotrie",
  "zerovec",
@@ -2949,7 +2961,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de"
 dependencies = [
  "idna_adapter",
- "smallvec 1.16.6",
+ "smallvec",
  "utf8_iter",
 ]
 
@@ -3364,7 +3376,7 @@ dependencies = [
  "arrayvec",
  "euclid",
  "polycool",
- "smallvec 1.16.6",
+ "smallvec",
 ]
 
 [[package]]
@@ -4184,6 +4196,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
+name = "option-ext"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
+
+[[package]]
 name = "or_poisoned"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4295,7 +4313,7 @@ dependencies = [
  "cfg-if",
  "libc",
  "redox_syscall 0.5.18",
- "smallvec 1.16.6",
+ "smallvec",
  "windows-link 0.2.1",
 ]
 
@@ -4307,7 +4325,7 @@ checksum = "9cfff060068cc18aa7815010fcaf80c68c7fb9e85fc7f5c0f9bf142c21d19826"
 dependencies = [
  "libc",
  "redox_syscall 0.9.5",
- "smallvec 1.16.6",
+ "smallvec",
  "windows-link 0.2.1",
 ]
 
@@ -4389,7 +4407,7 @@ dependencies = [
  "color",
  "kurbo",
  "linebender_resource_handle",
- "smallvec 1.16.6",
+ "smallvec",
 ]
 
 [[package]]
@@ -4983,6 +5001,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "redox_users"
+version = "0.5.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "60dc65c0ff1a7ae1294b0c67b9f14baf70b644404010370171787bfac1038fc0"
+dependencies = [
+ "libredox",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "ref-cast"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5151,7 +5179,7 @@ dependencies = [
  "fallible-streaming-iterator",
  "hashlink 0.12.3",
  "libsqlite3-sys",
- "smallvec 1.16.6",
+ "smallvec",
  "sqlite-wasm-rs",
 ]
 
@@ -5262,7 +5290,7 @@ dependencies = [
  "bytemuck",
  "core_maths",
  "log",
- "smallvec 1.16.6",
+ "smallvec",
  "ttf-parser",
  "unicode-bidi-mirroring",
  "unicode-ccc",
@@ -5359,7 +5387,7 @@ dependencies = [
  "precomputed-hash",
  "rustc-hash 2.1.5",
  "servo_arc",
- "smallvec 1.16.6",
+ "smallvec",
  "to_shmem",
  "to_shmem_derive",
 ]
@@ -5541,7 +5569,6 @@ dependencies = [
  "dotenvy",
  "jsonwebtoken",
  "serde",
- "serde_json",
  "time",
  "toasty",
  "tokio",
@@ -5706,12 +5733,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "smallvec"
-version = "2.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67e30a71d94fb456138fe66a47afec4a944113e0ae911e6f58237c089ed39915"
-
-[[package]]
 name = "smithay-client-toolkit"
 version = "0.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5874,7 +5895,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "smallvec 1.16.6",
+ "smallvec",
  "thiserror 2.0.21",
  "time",
  "tokio",
@@ -5978,7 +5999,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "smallvec 1.16.6",
+ "smallvec",
  "sqlx-core",
  "stringprep",
  "thiserror 2.0.21",
@@ -6108,9 +6129,6 @@ name = "strum"
 version = "0.28.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9628de9b8791db39ceda2b119bbe13134770b56c138ec1d3af810d045c04f9bd"
-dependencies = [
- "strum_macros 0.28.0",
-]
 
 [[package]]
 name = "strum_macros"
@@ -6172,7 +6190,7 @@ dependencies = [
  "serde",
  "servo_arc",
  "smallbitvec",
- "smallvec 1.16.6",
+ "smallvec",
  "static_assertions",
  "string_cache",
  "strum 0.28.0",
@@ -6238,7 +6256,7 @@ dependencies = [
  "selectors",
  "servo_arc",
  "smallbitvec",
- "smallvec 1.16.6",
+ "smallvec",
  "string_cache",
  "thin-vec",
  "void",
@@ -6286,24 +6304,31 @@ name = "sutra"
 version = "0.1.0"
 dependencies = [
  "clap",
- "ropey",
+ "sutra-config",
  "sutra-core",
  "sutra-ui",
  "zgui",
 ]
 
 [[package]]
+name = "sutra-config"
+version = "0.1.0"
+dependencies = [
+ "dirs",
+ "jiff 1.1.1",
+ "serde",
+ "thiserror 2.0.21",
+ "toml 1.2.3+spec-1.1.0",
+]
+
+[[package]]
 name = "sutra-core"
 version = "0.1.0"
 dependencies = [
- "jiff 1.1.1",
- "lasso",
  "reactive_stores",
- "ropey",
+ "sutra-config",
  "sutra-files",
  "thiserror 2.0.21",
- "zgui",
- "zurich-engine",
 ]
 
 [[package]]
@@ -6311,9 +6336,7 @@ name = "sutra-files"
 version = "0.1.0"
 dependencies = [
  "bytes",
- "fxhash",
  "imbl",
- "lasso",
  "notify",
  "ropey",
  "thiserror 2.0.21",
@@ -6354,6 +6377,7 @@ dependencies = [
  "futures",
  "jiff 1.1.1",
  "ropey",
+ "sutra-config",
  "sutra-core",
  "sutra-files",
  "sutra-syntax",
@@ -6641,7 +6665,7 @@ dependencies = [
  "cssparser",
  "servo_arc",
  "smallbitvec",
- "smallvec 1.16.6",
+ "smallvec",
  "string_cache",
  "thin-vec",
 ]
@@ -7089,7 +7113,7 @@ dependencies = [
  "memchr",
  "rustc-hash 2.1.5",
  "rustybuzz",
- "smallvec 1.16.6",
+ "smallvec",
  "ttf-parser",
  "typst-assets",
  "typst-library",
@@ -7148,7 +7172,7 @@ dependencies = [
  "serde_json",
  "serde_yaml",
  "siphasher",
- "smallvec 1.16.6",
+ "smallvec",
  "syntect",
  "time",
  "toml 0.8.23",
@@ -7294,7 +7318,7 @@ dependencies = [
  "rustc-hash 2.1.5",
  "semver",
  "siphasher",
- "smallvec 1.16.6",
+ "smallvec",
  "thin-vec",
  "unicode-math-class",
 ]
@@ -7600,7 +7624,7 @@ dependencies = [
  "log",
  "peniko",
  "png",
- "smallvec 1.16.6",
+ "smallvec",
  "thiserror 2.0.21",
 ]
 
@@ -7617,7 +7641,7 @@ dependencies = [
  "log",
  "peniko",
  "png",
- "smallvec 1.16.6",
+ "smallvec",
  "thiserror 2.0.21",
 ]
 
@@ -7644,7 +7668,7 @@ dependencies = [
  "guillotiere",
  "peniko",
  "skrifa 0.44.0",
- "smallvec 1.16.6",
+ "smallvec",
 ]
 
 [[package]]
@@ -7811,7 +7835,7 @@ dependencies = [
  "downcast-rs",
  "rustix 1.1.6",
  "scoped-tls",
- "smallvec 1.16.6",
+ "smallvec",
  "wayland-sys",
 ]
 
@@ -8003,7 +8027,7 @@ dependencies = [
  "portable-atomic",
  "profiling",
  "raw-window-handle",
- "smallvec 1.16.6",
+ "smallvec",
  "static_assertions",
  "wasm-bindgen",
  "wasm-bindgen-futures",
@@ -8037,7 +8061,7 @@ dependencies = [
  "profiling",
  "raw-window-handle",
  "rustc-hash 1.1.0",
- "smallvec 1.16.6",
+ "smallvec",
  "thiserror 2.0.21",
  "wgpu-core-deps-apple",
  "wgpu-core-deps-emscripten",
@@ -8127,7 +8151,7 @@ dependencies = [
  "raw-window-handle",
  "raw-window-metal",
  "renderdoc-sys",
- "smallvec 1.16.6",
+ "smallvec",
  "static_assertions",
  "thiserror 2.0.21",
  "wasm-bindgen",
@@ -8940,7 +8964,7 @@ dependencies = [
  "kurbo",
  "peniko",
  "rustc-hash 2.1.5",
- "smallvec 1.16.6",
+ "smallvec",
  "zgui-color",
  "zgui-svg",
 ]
@@ -8993,7 +9017,7 @@ dependencies = [
  "rustc-hash 2.1.5",
  "selectors",
  "servo_arc",
- "smallvec 1.16.6",
+ "smallvec",
  "stylo",
  "stylo_atoms",
  "stylo_dom",
@@ -9088,7 +9112,7 @@ version = "0.1.0"
 source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "rustc-hash 2.1.5",
- "smallvec 1.16.6",
+ "smallvec",
  "zgui-css",
  "zgui-dom",
  "zgui-geom",
@@ -9115,7 +9139,7 @@ dependencies = [
  "cephal",
  "rayon",
  "rustc-hash 2.1.5",
- "smallvec 1.16.6",
+ "smallvec",
  "tracing",
  "web-time",
  "zgui-arena",
@@ -9136,7 +9160,7 @@ version = "0.1.0"
 source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "rustc-hash 2.1.5",
- "smallvec 1.16.6",
+ "smallvec",
  "thiserror 2.0.21",
  "tracing",
  "web-time",
@@ -9257,7 +9281,7 @@ dependencies = [
  "reactive_graph",
  "reactive_stores",
  "send_wrapper",
- "smallvec 1.16.6",
+ "smallvec",
  "thiserror 2.0.21",
  "tracing",
  "web-time",
@@ -9386,7 +9410,7 @@ dependencies = [
  "kurbo",
  "peniko",
  "rustc-hash 2.1.5",
- "smallvec 1.16.6",
+ "smallvec",
  "web-time",
  "zgui-arena",
  "zgui-atlas",
@@ -9402,7 +9426,7 @@ version = "0.1.0"
 source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "rustc-hash 2.1.5",
- "smallvec 1.16.6",
+ "smallvec",
  "zgui-bits",
  "zgui-dom",
  "zgui-geom",
@@ -9450,7 +9474,7 @@ dependencies = [
  "rustc-hash 2.1.5",
  "selectors",
  "servo_arc",
- "smallvec 1.16.6",
+ "smallvec",
  "stylo",
  "stylo_dom",
  "tracing",
@@ -9473,7 +9497,7 @@ source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344
 dependencies = [
  "kurbo",
  "peniko",
- "smallvec 1.16.6",
+ "smallvec",
  "thiserror 2.0.21",
  "usvg 0.46.0",
  "zgui-color",
@@ -9487,7 +9511,7 @@ dependencies = [
  "accesskit",
  "kurbo",
  "rustc-hash 2.1.5",
- "smallvec 1.16.6",
+ "smallvec",
  "zgui-atlas",
  "zgui-geom",
  "zgui-interned",
@@ -9506,7 +9530,7 @@ dependencies = [
  "parley",
  "rustc-hash 2.1.5",
  "skrifa 0.44.0",
- "smallvec 1.16.6",
+ "smallvec",
  "swash",
  "zgui-atlas",
  "zgui-geom",
@@ -9523,7 +9547,7 @@ version = "0.1.0"
 source = "git+https://github.com/sutra-rs/zgui#8d5373cac4e783dfe5098fd12139a0344c5c9d26"
 dependencies = [
  "rustc-hash 2.1.5",
- "smallvec 1.16.6",
+ "smallvec",
  "zgui-color",
  "zgui-css",
  "zgui-geom",
@@ -9646,14 +9670,7 @@ dependencies = [
 name = "zurich"
 version = "0.1.0"
 dependencies = [
- "cstree",
- "fxhash",
- "rapidhash",
- "reactive_stores",
- "serde",
- "serde_json",
  "serde_with",
- "smallvec 2.0.0",
  "thiserror 2.0.21",
  "zgui",
  "zurich-engine",
@@ -9665,9 +9682,7 @@ version = "0.1.0"
 dependencies = [
  "regex",
  "regex-cursor",
- "regex-syntax",
  "ropey",
- "strum 0.28.0",
  "unicode-segmentation",
 ]
 
@@ -9679,7 +9694,6 @@ dependencies = [
  "zgui",
  "zurich",
  "zurich-engine",
- "zurich-input",
 ]
 
 [[package]]
@@ -9699,10 +9713,7 @@ version = "0.1.0"
 dependencies = [
  "rapidhash",
  "serde",
- "serde_with",
- "thiserror 2.0.21",
  "toml 1.2.3+spec-1.1.0",
- "zgui",
  "zurich",
  "zurich-engine",
 ]
@@ -9713,7 +9724,6 @@ version = "0.1.0"
 dependencies = [
  "regex-cursor",
  "regex-syntax",
- "serde",
  "zgui",
  "zurich",
  "zurich-engine",

@@ -9,9 +9,6 @@ zurich-engine.workspace = true
 zurich.workspace = true
 serde.workspace = true
 toml.workspace = true
-thiserror.workspace = true
-serde_with.workspace = true
-zgui.workspace = true
 
 [features]
 default = []

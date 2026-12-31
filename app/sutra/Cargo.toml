@@ -5,10 +5,10 @@ version.workspace = true
 
 [dependencies]
 zgui.workspace = true
-ropey.workspace = true
 clap.workspace = true
 sutra-core.workspace = true
 sutra-ui.workspace = true
+sutra-config.workspace = true
 
 [lints]
 workspace = true

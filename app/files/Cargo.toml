@@ -5,9 +5,7 @@ version.workspace = true
 
 [dependencies]
 bytes.workspace = true
-fxhash.workspace = true
 imbl.workspace = true
-lasso.workspace = true
 notify.workspace = true
 ropey.workspace = true
 thiserror.workspace = true

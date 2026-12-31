@@ -8,6 +8,7 @@ futures.workspace = true
 jiff.workspace = true
 ropey.workspace = true
 sutra-core.workspace = true
+sutra-config.workspace = true
 zurich-engine.workspace = true
 sutra-files.workspace = true
 sutra-syntax.workspace = true

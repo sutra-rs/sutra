@@ -3,7 +3,7 @@ use zurich_input::{keymap, keymap::Keymap};
 
 use crate::HelixCommand;
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct HelixKeymaps {
     pub normal: Keymap<HelixCommand>,
@@ -12,15 +12,7 @@ pub struct HelixKeymaps {
 }
 
 impl HelixKeymaps {
-    pub fn overwrite(&mut self, user: Self) {
-        self.normal.overwrite(user.normal);
-        self.insert.overwrite(user.insert);
-        self.select.overwrite(user.select);
-    }
-}
-
-impl Default for HelixKeymaps {
-    fn default() -> Self {
+    pub fn preset() -> Self {
         Self {
             normal: keymap! {
                 I = HelixCommand::Insert,
@@ -39,5 +31,11 @@ impl Default for HelixKeymaps {
                 ArrowRight = HelixCommand::MoveCharRight,
             }
         }
+    }
+
+    pub fn overwrite(&mut self, user: Self) {
+        self.normal.overwrite(user.normal);
+        self.insert.overwrite(user.insert);
+        self.select.overwrite(user.select);
     }
 }

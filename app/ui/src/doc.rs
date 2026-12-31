@@ -1,4 +1,5 @@
 use ropey::LineType;
+use sutra_config::EditingStyle;
 use sutra_core::{Document, WorkspaceStoreFields};
 use sutra_typst::Shared;
 use zgui::{prelude::*, tokio::watch_signal};
@@ -8,8 +9,9 @@ use zurich::{
     ext::Extension,
 };
 use zurich_engine::Buffer;
+use zurich_helix::{HelixKeymaps, helix};
 use zurich_input::{Bindings, Keyed, keymap::Keymap};
-use zurich_modeless::{ModelessKeymap, modeless, search};
+use zurich_modeless::{ModelessKeymap, modeless};
 
 use crate::{
     Ws,
@@ -40,8 +42,12 @@ pub fn Document(doc: Document) -> impl IntoView {
         return AnyView::new(view! { "can't open this file" });
     };
     let buffer = RwSignal::new(Buffer::from_rope(initial, LineType::Unicode));
-    let ext = sutra()
-        .with(modeless(buffer, ModelessKeymap::preset()));
+    let preset = if ws.settings().get().style == EditingStyle::Standard {
+        modeless(buffer, ModelessKeymap::preset())
+    } else {
+        helix(buffer, HelixKeymaps::preset())
+    };
+    let ext = sutra().with(preset);
     let _compiled = watch_signal(out_rx);
 
     AnyView::new(view! {

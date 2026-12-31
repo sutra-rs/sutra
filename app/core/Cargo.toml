@@ -4,14 +4,10 @@ name = "sutra-core"
 version.workspace = true
 
 [dependencies]
-jiff.workspace = true
-lasso.workspace = true
 reactive_stores.workspace = true
-ropey.workspace = true
+sutra-config.workspace = true
 sutra-files.workspace = true
-zurich-engine.workspace = true
 thiserror.workspace = true
-zgui.workspace = true
 
 [lints]
 workspace = true

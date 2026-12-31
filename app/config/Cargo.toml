@@ -1,0 +1,14 @@
+[package]
+name = "sutra-config"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+toml.workspace = true
+serde.workspace = true
+dirs.workspace = true
+jiff.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

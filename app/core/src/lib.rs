@@ -1,9 +1,7 @@
-pub mod settings;
-
 use std::{collections::HashMap, path::PathBuf};
 
-use crate::settings::SutraSettings;
 use reactive_stores::Store;
+use sutra_config::Settings;
 use sutra_files::FileId;
 use thiserror::Error;
 
@@ -12,11 +10,11 @@ pub struct Workspace {
     pub root: PathBuf,
     panes: HashMap<PaneId, Pane>,
     active_pane: Option<PaneId>,
-    pub settings: SutraSettings,
+    pub settings: Settings,
 }
 
 impl Workspace {
-    pub fn new(root: PathBuf, settings: SutraSettings) -> Self {
+    pub fn new(root: PathBuf, settings: Settings) -> Self {
         Workspace {
             root,
             settings,
