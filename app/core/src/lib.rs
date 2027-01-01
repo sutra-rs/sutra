@@ -1,26 +1,30 @@
-use std::{collections::HashMap, path::PathBuf};
+use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
 use reactive_stores::Store;
-use sutra_config::Settings;
-use sutra_files::FileId;
+use sutra_files::{FileId, Files};
 use thiserror::Error;
 
-#[derive(Clone, Debug, Store)]
+#[derive(Clone, Store)]
 pub struct Workspace {
     pub root: PathBuf,
     panes: HashMap<PaneId, Pane>,
     active_pane: Option<PaneId>,
-    pub settings: Settings,
+    #[store(skip)]
+    files: Arc<Files>,
 }
 
 impl Workspace {
-    pub fn new(root: PathBuf, settings: Settings) -> Self {
-        Workspace {
-            root,
-            settings,
+    pub fn frozen(_root: PathBuf) -> sutra_files::Result<Self> {
+        todo!()
+    }
+
+    pub fn monitoring(root: PathBuf) -> sutra_files::Result<Self> {
+        Ok(Workspace {
             active_pane: None,
             panes: HashMap::new(),
-        }
+            files: Arc::new(Files::monitoring(&root)?),
+            root,
+        })
     }
 
     pub fn add_pane(&mut self, pane: Pane) -> PaneId {
@@ -31,6 +35,10 @@ impl Workspace {
 
     pub fn get_pane(&self, id: PaneId) -> Option<&Pane> {
         self.panes.get(&id)
+    }
+
+    pub fn files(&self) -> Arc<Files> {
+        self.files.clone()
     }
 }
 

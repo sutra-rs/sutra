@@ -4,14 +4,16 @@ pub mod explorer;
 
 use std::sync::Arc;
 
+use sutra_config::Config;
 use sutra_core::{Pane, Workspace, WorkspaceStoreFields};
-use sutra_files::Files;
+use sutra_files::{Files, FilesSnapshot};
 use sutra_typst::SharedResources;
 use zgui::{prelude::*, reactive::Store, tokio::watch_signal};
 
-use crate::{compiler::FilesCtx, doc::DocumentProps, explorer::ExplorerProps};
+use crate::{doc::DocumentProps, explorer::ExplorerProps};
 
 pub type Ws = Store<sutra_core::Workspace>;
+pub type Snapshot = ReadSignal<Arc<FilesSnapshot>>;
 
 const SHEET: &str = css!(
     ":root { background: white; color: black }"
@@ -21,7 +23,7 @@ const SHEET: &str = css!(
 
 static JETBRAINS_MONO: &[u8] = include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf");
 
-pub fn launch(workspace: Workspace) -> Result<(), zgui::Error> {
+pub fn launch(config: Config, workspace: Workspace) -> Result<(), zgui::Error> {
     let ws = Store::new(workspace);
     let fonts = Fonts::system();
     fonts
@@ -34,10 +36,10 @@ pub fn launch(workspace: Workspace) -> Result<(), zgui::Error> {
         .with_stylesheet(SHEET)
         .with_fonts(fonts)
         .run(move || {
-            let files = Arc::new(Files::monitoring(ws.root().get_untracked()).expect("files"));
-            let snapshot = watch_signal(files.subscribe());
+            let snapshot: Snapshot = watch_signal(ws.files().subscribe());
             let resources = SharedResources::global();
-            provide_context(FilesCtx { files, snapshot });
+            provide_context(config.watch());
+            provide_context(snapshot);
             provide_context(ws);
             provide_context(resources);
             view! { App() }
@@ -64,5 +66,15 @@ fn App() -> impl IntoView {
                 }}
             }
         }
+    }
+}
+
+pub trait WorkspaceExt {
+    fn files(&self) -> Arc<Files>;
+}
+
+impl WorkspaceExt for Ws {
+    fn files(&self) -> Arc<Files> {
+        self.read_untracked().files().clone()
     }
 }

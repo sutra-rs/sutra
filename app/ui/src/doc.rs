@@ -1,6 +1,6 @@
 use ropey::LineType;
-use sutra_config::EditingStyle;
-use sutra_core::{Document, WorkspaceStoreFields};
+use sutra_config::{EditingStyle, LiveConfig};
+use sutra_core::Document;
 use sutra_typst::Shared;
 use zgui::{prelude::*, tokio::watch_signal};
 use zurich::{
@@ -15,16 +15,17 @@ use zurich_modeless::{modeless, search};
 
 use crate::{
     Ws,
-    compiler::{FilesCtx, TypstSettings, start_compiler},
+    compiler::{TypstSettings, start_compiler},
 };
 
 #[component]
 #[allow(clippy::needless_pass_by_value)]
 pub fn Document(doc: Document) -> impl IntoView {
     let ws: Ws = expect_context();
-    let FilesCtx { files, .. } = expect_context();
+    let config: LiveConfig = expect_context();
     let shared: Shared = expect_context();
 
+    let files = ws.read_untracked().files();
     let (compiler, out_rx) = start_compiler(
         shared.clone(),
         files.subscribe(),
@@ -32,7 +33,7 @@ pub fn Document(doc: Document) -> impl IntoView {
         TypstSettings {
             mode: doc.mode,
             width: 600,
-            timezone: ws.settings().get_untracked().timezone,
+            timezone: config.settings.get_untracked().timezone,
         },
     )
     .unwrap();
@@ -42,9 +43,12 @@ pub fn Document(doc: Document) -> impl IntoView {
         return AnyView::new(view! { "can't open this file" });
     };
     let buffer = RwSignal::new(Buffer::from_rope(initial, LineType::Unicode));
-    let style = ws.settings().with(|s| match s.style {
-        EditingStyle::Standard => modeless(buffer).with(search(buffer)),
-        EditingStyle::Helix => helix(buffer).build(),
+    let keymaps = config.keymaps.get_untracked();
+    let style = config.settings.with_untracked(|s| match s.style {
+        EditingStyle::Standard => modeless(buffer)
+            .overwrite(keymaps.standard)
+            .with(search(buffer)),
+        EditingStyle::Helix => helix(buffer).overwrite(keymaps.helix).build(),
     });
     let ext = style.with(sutra());
     let _compiled = watch_signal(out_rx);

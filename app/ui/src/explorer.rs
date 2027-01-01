@@ -4,7 +4,7 @@ use sutra_core::{Document, Pane, WorkspaceStoreFields};
 use sutra_files::{FileId, FilesSnapshot};
 use zgui::prelude::*;
 
-use crate::{Ws, compiler::FilesCtx};
+use crate::{Snapshot, Ws};
 
 style! { ExplorerSheet =>
     ":scope {
@@ -42,7 +42,7 @@ style! { ExplorerSheet =>
 #[component]
 pub fn Explorer() -> impl IntoView {
     let ws: Ws = expect_context();
-    let FilesCtx { snapshot, .. } = expect_context();
+    let snapshot: Snapshot = expect_context();
     install_stylesheet(ExplorerSheet::CLASS, ExplorerSheet::CSS);
 
     view! {

@@ -1,19 +1,90 @@
 use std::{
-    fs::{self, File},
-    io::Write,
-    path::PathBuf,
+    fs::{self},
+    path::{Path, PathBuf},
+    sync::Arc,
 };
 
-use crate::dirs::{ENV_CONFIG_FOLDER, config_file};
+use crate::dirs::{ENV_CONFIG_FOLDER, config_dir};
 use jiff::tz::TimeZone;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use strum::{Display, EnumIs, EnumString};
+use sutra_files::{Content, Files, FilesSnapshot};
 use thiserror::Error;
+use zgui::{prelude::*, tokio::spawn_watch};
+use zurich_helix::HelixKeymaps;
+use zurich_modeless::ModelessKeymap;
 
 mod dirs;
-mod keymap;
 
-pub use crate::keymap::Keymaps;
+pub struct Config {
+    dir: PathBuf,
+    files: Arc<Files>,
+    pub settings: Settings,
+    pub keymaps: Keymaps,
+}
+
+impl Config {
+    pub fn load() -> Result<Self> {
+        let dir = fs::canonicalize(config_dir()?)?;
+        let files = Arc::new(Files::monitoring(&dir)?);
+        let snap = files.current();
+        Ok(Self {
+            settings: parse(&snap, &dir.join("config.toml"))?,
+            keymaps: parse(&snap, &dir.join("keymaps.toml"))?,
+            dir,
+            files,
+        })
+    }
+
+    pub fn watch(&self) -> LiveConfig {
+        LiveConfig {
+            settings: follow(
+                &self.files,
+                self.dir.join("config.toml"),
+                self.settings.clone(),
+            ),
+            keymaps: follow(
+                &self.files,
+                self.dir.join("keymaps.toml"),
+                self.keymaps.clone(),
+            ),
+            _files: StoredValue::new(self.files.clone()),
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct LiveConfig {
+    pub settings: ReadSignal<Settings>,
+    pub keymaps: ReadSignal<Keymaps>,
+    _files: StoredValue<Arc<Files>>,
+}
+
+fn follow<T>(files: &Files, path: PathBuf, initial: T) -> ReadSignal<T>
+where
+    T: DeserializeOwned + Default + PartialEq + Send + Sync + 'static,
+{
+    let (read, write) = signal(initial);
+    spawn_watch(files.subscribe(), move |snap| match parse(&snap, &path) {
+        Ok(new) => {
+            if read.try_with_untracked(|old| *old != new) == Some(true) {
+                write.try_set(new);
+            }
+        }
+        Err(e) => eprintln!("{}: {e}", path.display()),
+    });
+    read
+}
+
+fn parse<T: DeserializeOwned + Default>(snap: &FilesSnapshot, path: &Path) -> Result<T> {
+    let Some(file) = snap.id_of(path).and_then(|id| snap.get(id)) else {
+        return Ok(T::default());
+    };
+    Ok(match &file.content {
+        Content::Buffer(rope) => toml::from_str(&rope.to_string())?,
+        Content::Disk(bytes) => toml::from_slice(bytes)?,
+    })
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -23,12 +94,6 @@ pub struct Settings {
     pub timezone: TimeZone,
 }
 
-impl Settings {
-    pub fn from_disk() -> Result<Settings> {
-        from_disk(config_file()?, true)
-    }
-}
-
 impl Default for Settings {
     fn default() -> Self {
         Self {
@@ -36,6 +101,13 @@ impl Default for Settings {
             timezone: TimeZone::system(),
         }
     }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Keymaps {
+    pub standard: ModelessKeymap,
+    pub helix: HelixKeymaps,
 }
 
 #[derive(
@@ -56,6 +128,8 @@ pub enum ConfigError {
     Ser(#[from] toml::ser::Error),
     #[error("Config parse error: {0}")]
     De(#[from] toml::de::Error),
+    #[error("Config subscribing error: {0}")]
+    Files(#[from] sutra_files::FileError),
     #[error(
         "No config directory could be inferred for this operating system. Set {ENV_CONFIG_FOLDER} to override it."
     )]
@@ -63,21 +137,3 @@ pub enum ConfigError {
 }
 
 pub type Result<T> = std::result::Result<T, ConfigError>;
-
-fn from_disk<T>(path: PathBuf, create: bool) -> Result<T>
-where
-    T: Serialize + DeserializeOwned + Default,
-{
-    if !path.exists() {
-        let default = T::default();
-        if create {
-            let mut file = File::create_new(path)?;
-            let str = toml::to_string_pretty(&default)?;
-            file.write_all(str.as_bytes())?;
-        }
-        return Ok(default);
-    }
-    let contents = fs::read_to_string(path)?;
-    let parsed = toml::from_str(&contents)?;
-    Ok(parsed)
-}

@@ -12,6 +12,8 @@ strum.workspace = true
 thiserror.workspace = true
 zurich-helix.workspace = true
 zurich-modeless.workspace = true
+sutra-files.workspace = true
+zgui.workspace = true
 
 [lints]
 workspace = true

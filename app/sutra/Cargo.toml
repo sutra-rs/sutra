@@ -8,6 +8,7 @@ zgui.workspace = true
 clap.workspace = true
 sutra-core.workspace = true
 sutra-ui.workspace = true
+sutra-files.workspace = true
 sutra-config.workspace = true
 
 [lints]
