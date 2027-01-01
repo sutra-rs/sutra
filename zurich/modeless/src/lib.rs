@@ -32,23 +32,11 @@ pub enum StandardCommand {
 #[builder(finish_fn = build, derive(Into))]
 pub fn modeless(
     #[builder(start_fn)] buffer: RwSignal<Buffer>,
-    #[builder(field = ModelessKeymap::preset())] keymap: ModelessKeymap,
+    #[builder(into, default = ModelessKeymap::preset())] keymap: Signal<ModelessKeymap>,
 ) -> Extension {
     let handler = Keyed::new(ModelessHandler::new(keymap))
         .or(Mouse::new())
         .or(Typing::new());
     let decos = Signal::derive_local(move || buffer.with(bar_cursors));
     (handler, decos).into()
-}
-
-impl<S: modeless_builder::State> ModelessBuilder<S> {
-    pub fn keymap(mut self, keymap: ModelessKeymap) -> Self {
-        self.keymap = keymap;
-        self
-    }
-
-    pub fn overwrite(mut self, top: ModelessKeymap) -> Self {
-        self.keymap.overwrite(top);
-        self
-    }
 }

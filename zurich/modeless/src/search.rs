@@ -6,11 +6,15 @@ use zgui::{prelude::*, reactive::RenderEffect};
 use zurich::{
     Handle,
     bus::Flow,
+    chord::Chord,
     deco::{Decorations, Style},
     ext::Extension,
 };
 use zurich_engine::Buffer;
-use zurich_input::{Bindings, Keyed, keymap, keymap::Keymap};
+use zurich_input::{
+    Bindings, Keyed, keymap,
+    keymap::{Keymap, Step},
+};
 
 type Matches = Memo<Option<Vec<Range<usize>>>>;
 
@@ -47,8 +51,8 @@ struct SearchBindings {
 impl Bindings for SearchBindings {
     type Command = SearchCommand;
 
-    fn keymap(&self) -> Option<&Keymap<Self::Command>> {
-        Some(&KEYMAP)
+    fn step(&self, keys: &[Chord]) -> Step<Self::Command> {
+        KEYMAP.step(keys)
     }
 
     fn execute(&mut self, cmd: Self::Command, _buf: &mut Buffer) -> Flow {

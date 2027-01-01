@@ -4,14 +4,14 @@ use zurich::{
 };
 use zurich_engine::Buffer;
 
-use crate::keymap::{Keymap, Step};
+use crate::keymap::Step;
 
 pub mod keymap;
 
 pub trait Bindings: 'static {
-    type Command: Clone;
+    type Command;
 
-    fn keymap(&self) -> Option<&Keymap<Self::Command>>;
+    fn step(&self, keys: &[Chord]) -> Step<Self::Command>;
 
     fn execute(&mut self, cmd: Self::Command, buf: &mut Buffer) -> Flow;
 
@@ -40,17 +40,11 @@ pub trait Layer: 'static {
 
 impl<B: Bindings> Layer for B {
     fn press(&mut self, keys: &[Chord], buf: &mut Buffer) -> Press {
-        let Some(keymap) = self.keymap() else {
-            return Press::Miss;
-        };
-        match keymap.step(keys) {
-            Step::Run(cmd) => {
-                let cmd = cmd.clone();
-                match self.execute(cmd, buf) {
-                    Flow::Consume => Press::Done,
-                    Flow::Pass => Press::Miss,
-                }
-            }
+        match self.step(keys) {
+            Step::Run(cmd) => match self.execute(cmd, buf) {
+                Flow::Consume => Press::Done,
+                Flow::Pass => Press::Miss,
+            },
             Step::Wait => Press::Wait,
             Step::Miss => Press::Miss,
         }

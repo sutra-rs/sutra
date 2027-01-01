@@ -1,16 +1,20 @@
 use ropey::LineType;
-use sutra_config::{EditingStyle, LiveConfig};
+use sutra_config::{EditingStyle, LiveConfig, SettingsStoreFields};
 use sutra_core::Document;
 use sutra_typst::Shared;
-use zgui::{prelude::*, tokio::watch_signal};
+use zgui::{prelude::*, reactive::RenderEffect, tokio::watch_signal};
 use zurich::{
     ZurichProps,
     bus::{Flow, InputHandler},
+    chord::Chord,
     ext::{Compose, Extension},
 };
 use zurich_engine::Buffer;
 use zurich_helix::helix;
-use zurich_input::{Bindings, Keyed, keymap::Keymap};
+use zurich_input::{
+    Bindings, Keyed,
+    keymap::{Keymap, Step},
+};
 use zurich_modeless::{modeless, search};
 
 use crate::{
@@ -33,29 +37,39 @@ pub fn Document(doc: Document) -> impl IntoView {
         TypstSettings {
             mode: doc.mode,
             width: 600,
-            timezone: config.settings.get_untracked().timezone,
+            timezone: config.settings.timezone().get_untracked(),
         },
     )
     .unwrap();
+    let timezone = config.settings.timezone();
+    let sync_timezone = RenderEffect::new({
+        let compiler = compiler.clone();
+        move |_| timezone.with(|tz| compiler.set_timezone(tz))
+    });
+    on_cleanup_local(move || drop(sync_timezone));
     provide_context(compiler);
 
     let Some(initial) = files.open(doc.file_id) else {
         return AnyView::new(view! { "can't open this file" });
     };
     let buffer = RwSignal::new(Buffer::from_rope(initial, LineType::Unicode));
-    let keymaps = config.keymaps.get_untracked();
-    let style = config.settings.with_untracked(|s| match s.style {
-        EditingStyle::Standard => modeless(buffer)
-            .overwrite(keymaps.standard)
-            .with(search(buffer)),
-        EditingStyle::Helix => helix(buffer).overwrite(keymaps.helix).build(),
-    });
-    let ext = style.with(sutra());
     let _compiled = watch_signal(out_rx);
 
     AnyView::new(view! {
-        Zurich(buffer, ext)
+        {move || {
+            let ext = editing(&config.settings.style().get(), buffer, config).with(sutra());
+            view! { Zurich(buffer, ext) }
+        }}
     })
+}
+
+fn editing(style: &EditingStyle, buffer: RwSignal<Buffer>, config: LiveConfig) -> Extension {
+    match style {
+        EditingStyle::Standard => modeless(buffer)
+            .keymap(config.keymaps.standard)
+            .with(search(buffer)),
+        EditingStyle::Helix => helix(buffer).keymaps(config.keymaps.helix).build(),
+    }
 }
 
 pub fn sutra() -> Extension {
@@ -79,8 +93,8 @@ impl SutraBindings {
 impl Bindings for SutraBindings {
     type Command = SutraCommand;
 
-    fn keymap(&self) -> Option<&Keymap<Self::Command>> {
-        Some(&self.keymap)
+    fn step(&self, keys: &[Chord]) -> Step<Self::Command> {
+        self.keymap.step(keys)
     }
 
     fn execute(&mut self, _cmd: Self::Command, _buf: &mut Buffer) -> Flow {

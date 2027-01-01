@@ -6353,6 +6353,7 @@ version = "0.1.0"
 dependencies = [
  "dirs",
  "jiff 1.1.1",
+ "reactive_stores",
  "serde",
  "strum 0.28.0",
  "sutra-files",

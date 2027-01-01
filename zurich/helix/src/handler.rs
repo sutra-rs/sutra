@@ -1,18 +1,21 @@
 use zgui::prelude::*;
-use zurich::bus::{Event, Flow};
+use zurich::{
+    bus::{Event, Flow},
+    chord::Chord,
+};
 use zurich_engine::Buffer;
-use zurich_input::{Bindings, keymap::Keymap};
+use zurich_input::{Bindings, keymap::Step};
 
 use crate::{HelixCommand, HelixMode, keymap::HelixKeymaps};
 
 #[derive(Debug)]
 pub struct HelixBindings {
-    keymaps: HelixKeymaps,
+    keymaps: Signal<HelixKeymaps>,
     mode: RwSignal<HelixMode>,
 }
 
 impl HelixBindings {
-    pub fn new(keymaps: HelixKeymaps, mode: RwSignal<HelixMode>) -> Self {
+    pub fn new(keymaps: Signal<HelixKeymaps>, mode: RwSignal<HelixMode>) -> Self {
         Self { keymaps, mode }
     }
 }
@@ -20,12 +23,13 @@ impl HelixBindings {
 impl Bindings for HelixBindings {
     type Command = HelixCommand;
 
-    fn keymap(&self) -> Option<&Keymap<Self::Command>> {
-        match self.mode.get_untracked() {
-            HelixMode::Normal => Some(&self.keymaps.normal),
-            HelixMode::Insert => Some(&self.keymaps.insert),
-            HelixMode::Select => Some(&self.keymaps.select),
-        }
+    fn step(&self, keys: &[Chord]) -> Step<Self::Command> {
+        self.keymaps
+            .with_untracked(|keymaps| match self.mode.get_untracked() {
+                HelixMode::Normal => keymaps.normal.step(keys),
+                HelixMode::Insert => keymaps.insert.step(keys),
+                HelixMode::Select => keymaps.select.step(keys),
+            })
     }
 
     fn execute(&mut self, cmd: Self::Command, buf: &mut Buffer) -> Flow {

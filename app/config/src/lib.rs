@@ -6,6 +6,7 @@ use std::{
 
 use crate::dirs::{ENV_CONFIG_FOLDER, config_dir};
 use jiff::tz::TimeZone;
+use reactive_stores::{Patch, Store};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use strum::{Display, EnumIs, EnumString};
 use sutra_files::{Content, Files, FilesSnapshot};
@@ -37,17 +38,31 @@ impl Config {
     }
 
     pub fn watch(&self) -> LiveConfig {
+        let settings = Store::new(self.settings.clone());
+        follow(&self.files, self.dir.join("config.toml"), move |new| {
+            settings.patch(new);
+        });
+
+        let initial = self.keymaps.clone().on_presets();
+        let (standard, set_standard) = signal(initial.standard);
+        let (helix, set_helix) = signal(initial.helix);
+        follow(
+            &self.files,
+            self.dir.join("keymaps.toml"),
+            move |new: Keymaps| {
+                let new = new.on_presets();
+                if standard.try_with_untracked(|old| *old != new.standard) == Some(true) {
+                    set_standard.try_set(new.standard);
+                }
+                if helix.try_with_untracked(|old| *old != new.helix) == Some(true) {
+                    set_helix.try_set(new.helix);
+                }
+            },
+        );
+
         LiveConfig {
-            settings: follow(
-                &self.files,
-                self.dir.join("config.toml"),
-                self.settings.clone(),
-            ),
-            keymaps: follow(
-                &self.files,
-                self.dir.join("keymaps.toml"),
-                self.keymaps.clone(),
-            ),
+            settings,
+            keymaps: LiveKeymaps { standard, helix },
             _files: StoredValue::new(self.files.clone()),
         }
     }
@@ -55,25 +70,25 @@ impl Config {
 
 #[derive(Clone, Copy)]
 pub struct LiveConfig {
-    pub settings: ReadSignal<Settings>,
-    pub keymaps: ReadSignal<Keymaps>,
+    pub settings: Store<Settings>,
+    pub keymaps: LiveKeymaps,
     _files: StoredValue<Arc<Files>>,
 }
 
-fn follow<T>(files: &Files, path: PathBuf, initial: T) -> ReadSignal<T>
+#[derive(Clone, Copy)]
+pub struct LiveKeymaps {
+    pub standard: ReadSignal<ModelessKeymap>,
+    pub helix: ReadSignal<HelixKeymaps>,
+}
+
+fn follow<T>(files: &Files, path: PathBuf, mut apply: impl FnMut(T) + 'static)
 where
-    T: DeserializeOwned + Default + PartialEq + Send + Sync + 'static,
+    T: DeserializeOwned + Default + 'static,
 {
-    let (read, write) = signal(initial);
     spawn_watch(files.subscribe(), move |snap| match parse(&snap, &path) {
-        Ok(new) => {
-            if read.try_with_untracked(|old| *old != new) == Some(true) {
-                write.try_set(new);
-            }
-        }
+        Ok(new) => apply(new),
         Err(e) => eprintln!("{}: {e}", path.display()),
     });
-    read
 }
 
 fn parse<T: DeserializeOwned + Default>(snap: &FilesSnapshot, path: &Path) -> Result<T> {
@@ -86,10 +101,12 @@ fn parse<T: DeserializeOwned + Default>(snap: &FilesSnapshot, path: &Path) -> Re
     })
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Store, Patch)]
 #[serde(default)]
 pub struct Settings {
+    #[patch(|this, new| *this = new)]
     pub style: EditingStyle,
+    #[patch(|this, new| *this = new)]
     #[serde(with = "jiff::fmt::serde::tz::required")]
     pub timezone: TimeZone,
 }
@@ -108,6 +125,15 @@ impl Default for Settings {
 pub struct Keymaps {
     pub standard: ModelessKeymap,
     pub helix: HelixKeymaps,
+}
+
+impl Keymaps {
+    fn on_presets(self) -> Self {
+        Self {
+            standard: ModelessKeymap::preset().overwriting(self.standard),
+            helix: HelixKeymaps::preset().overwriting(self.helix),
+        }
+    }
 }
 
 #[derive(

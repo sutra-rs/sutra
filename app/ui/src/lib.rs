@@ -49,16 +49,17 @@ pub fn launch(config: Config, workspace: Workspace) -> Result<(), zgui::Error> {
 #[component]
 fn App() -> impl IntoView {
     let ws: Ws = expect_context();
+    let active = Memo::new(move |_| ws.active_pane().get());
 
     view! {
         row(class = "app") {
             Explorer()
             box(class = "main") {
                 {move || {
-                    let pane = ws
-                        .active_pane()
-                        .get()
-                        .and_then(|id| ws.panes().with(|panes| panes.get(&id).cloned()));
+                    let pane = active.get().and_then(|id| {
+                        ws.panes()
+                            .with_untracked(|panes| panes.get(&id).cloned())
+                    });
                     match pane {
                         Some(Pane::Doc(doc)) => AnyView::new(view! { Document(doc) }),
                         None => AnyView::new(view! { "nothing open" }),

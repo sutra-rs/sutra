@@ -13,8 +13,8 @@ impl<C> Default for Keymap<C> {
     }
 }
 
-pub enum Step<'a, C> {
-    Run(&'a C),
+pub enum Step<C> {
+    Run(C),
     Wait,
     Miss,
 }
@@ -53,7 +53,10 @@ impl<C> Keymap<C> {
         table.insert(last.clone(), Node::Bind(cmd));
     }
 
-    pub fn step(&self, keys: &[Chord]) -> Step<'_, C> {
+    pub fn step(&self, keys: &[Chord]) -> Step<C>
+    where
+        C: Clone,
+    {
         let Some((last, init)) = keys.split_last() else {
             return Step::Miss;
         };
@@ -65,7 +68,7 @@ impl<C> Keymap<C> {
             }
         }
         match table.get(last) {
-            Some(Node::Bind(cmd)) => Step::Run(cmd),
+            Some(Node::Bind(cmd)) => Step::Run(cmd.clone()),
             Some(Node::Table(next)) if live(next) => Step::Wait,
             _ => Step::Miss,
         }

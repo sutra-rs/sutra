@@ -8,6 +8,7 @@ toml.workspace = true
 serde.workspace = true
 dirs.workspace = true
 jiff.workspace = true
+reactive_stores.workspace = true
 strum.workspace = true
 thiserror.workspace = true
 zurich-helix.workspace = true

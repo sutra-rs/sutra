@@ -43,7 +43,7 @@ pub enum HelixMode {
 #[builder(finish_fn = build, derive(Into))]
 pub fn helix(
     #[builder(start_fn)] buffer: RwSignal<Buffer>,
-    #[builder(field = HelixKeymaps::preset())] keymaps: HelixKeymaps,
+    #[builder(into, default = HelixKeymaps::preset())] keymaps: Signal<HelixKeymaps>,
     #[builder(default = RwSignal::new(HelixMode::default()))] mode: RwSignal<HelixMode>,
 ) -> Extension {
     let handler = Keyed::new(HelixBindings::new(keymaps, mode))
@@ -56,16 +56,4 @@ pub fn helix(
         })
     });
     (handler, decos).into()
-}
-
-impl<S: helix_builder::State> HelixBuilder<S> {
-    pub fn keymaps(mut self, keymaps: HelixKeymaps) -> Self {
-        self.keymaps = keymaps;
-        self
-    }
-
-    pub fn overwrite(mut self, top: HelixKeymaps) -> Self {
-        self.keymaps.overwrite(top);
-        self
-    }
 }
